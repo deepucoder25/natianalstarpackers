@@ -1,11 +1,14 @@
 ---
+// Pages made from content/pages/<name>.md. Three of them have a layout of their own; the rest are plain text.
 import Layout from '../modules/Template/Layout.astro';
 import PageHero from '../modules/Template/PageHero.astro';
 import Content from '../modules/Template/Content.astro';
-import StageTimeline from '../modules/Template/StageTimeline.astro';
-import Cta from '../modules/Contacts/Cta.astro';
+import RoadSteps from '../modules/Pages/RoadSteps.astro';
+import CheckPoints from '../modules/Pages/CheckPoints.astro';
+import ContactAside from '../modules/Contacts/ContactAside.astro';
 import { need, type PageContent } from '../lib/api';
-import { fillPage, businessLd, faqLd } from '../lib/seo';
+import { fillPage, faqLd } from '../lib/seo';
+import { photo } from '../lib/assets';
 import { site } from '../config/site';
 
 export function getStaticPaths() {
@@ -13,14 +16,20 @@ export function getStaticPaths() {
 }
 const page = fillPage(await need<PageContent>(`/pages/${Astro.params.page}`));
 const crumbs = [{ name: 'Home', href: '/' }, { name: page.title, href: `/${page.key}/` }];
-// On How It Works the numbered sections become a timeline; the rest stay as normal text.
+const pictures: Record<string, string> = { 'how-it-works': 'packed-household-boxes-stacked-at-home', 'why-choose-us': 'sofa-packed-in-corrugated-sheet-and-stretch-film' };
+const pic = photo(pictures[page.key] ?? '');
+const legal = ['privacy-policy', 'terms-and-conditions'].includes(page.key);
+// On How It Works the numbered sections become stops on a road.
 const stages = page.key === 'how-it-works' ? page.sections.filter((s) => /^\d+\./.test(s.heading)) : [];
-const rest = { ...page, sections: page.sections.filter((s) => !stages.includes(s)) };
-const schema = [...(page.key === 'about-us' ? [businessLd(Astro.site)] : []), ...faqLd(page.faqs)];
+const rest = { ...page, sections: page.key === 'why-choose-us' ? [] : page.sections.filter((s) => !stages.includes(s)) };
 ---
-<Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={schema}>
-  <PageHero title={page.title} crumbs={crumbs} intro={page.intro} />
-  {stages.length > 0 && <div class="wrap mt-8"><StageTimeline stages={stages} /></div>}
-  <div class="wrap mt-4"><Content page={rest} /></div>
-  <Cta />
+<Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={faqLd(page.faqs)} preload={pic?.variants}>
+  <PageHero title={page.title} crumbs={crumbs} intro={page.intro} photo={pic} />
+  {stages.length > 0 && <RoadSteps stages={stages} />}
+  {page.key === 'why-choose-us' && <CheckPoints points={page.sections} />}
+  {(rest.sections.length > 0 || page.faqs.length > 0) && (
+    legal ? <div class="wrap mt-12"><Content page={rest} toc /></div>
+      : <div class="wrap mt-12 grid items-start gap-10 lg:grid-cols-[1fr_20rem] lg:gap-16"><Content page={rest} /><ContactAside /></div>
+  )}
+  {(legal || rest.sections.length > 0 || page.faqs.length > 0) && <div class="h-16 sm:h-24"></div>}
 </Layout>

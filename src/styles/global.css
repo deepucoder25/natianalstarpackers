@@ -1,110 +1,135 @@
 @import 'tailwindcss' source('..');
-@import '@fontsource-variable/plus-jakarta-sans';
 
+/* Kanit's slanted bold follows the lettering of the logo. Anek Latin, for reading, is by the Indian foundry Ek Type. */
+@font-face { font-family: 'Kanit'; src: url('../fonts/kanit-latin-700-italic.woff2') format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Kanit'; src: url('../fonts/kanit-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Anek Latin'; src: url('../fonts/anek-latin-latin-wght-normal.woff2') format('woff2'); font-weight: 100 800; font-display: swap; }
+/* The italic of the logo's "Move Easy... Live Happy..." line. Used only for that phrase. */
+@font-face { font-family: 'Source Serif 4'; src: url('../fonts/source-serif-4-latin-600-italic.woff2') format('woff2'); font-weight: 600; font-style: italic; font-display: swap; }
+
+/* Colours are taken from the logo: its blue (#01318b), its red (#ed0c0c), white, and shades of the same blue. */
 @theme {
-  --color-brand-50: #f1f5fb;
-  --color-brand-100: #dfe8f5;
-  --color-brand-500: #3a74bd;
-  --color-brand-600: #174f94;
-  --color-brand-700: #103a70;
-  --color-navy: #0a1a30;
-  --color-accent: #f0a30a;
-  --color-accent-600: #d98f00;
-  --color-sand: #f7f5f0;
-  --color-ink: #0d1b2e;
-  --color-ink-700: #3a4658;
-  --color-ink-500: #5a6677;
-  --color-line: #dde3ec;
-  --font-sans: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --color-brand-50: #eef3fc;
+  --color-brand-100: #d9e4f8;
+  --color-brand-500: #2b62cc;
+  --color-brand-600: #01318b;
+  --color-brand-700: #01256b;
+  --color-navy: #011b4e;
+  --color-accent: #ed0c0c;
+  --color-accent-600: #c40707;
+  --color-sand: #eef3fc;
+  --color-ink: #0a1c40;
+  --color-ink-700: #35446a;
+  --color-ink-500: #566489;
+  --color-line: #cfdbf2;
+  --color-sky: #d5e6ff;
+  --color-carton: #d9a566;
+  --font-head: 'Kanit', 'Arial Narrow', Arial, sans-serif;
+  --font-sans: 'Anek Latin', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-slogan: 'Source Serif 4', Georgia, serif;
 }
 
 @layer base {
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; scroll-padding-top: 7rem; }
+  :root { --hd: 4.2rem; }
+  @media (min-width: 64rem) { :root { --hd: 5rem; } }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-  body { @apply bg-white font-sans text-ink-700 antialiased; font-size: 15.5px; }
-  h1, h2, h3, h4 { @apply font-bold tracking-tight text-ink; text-wrap: balance; }
-  :focus-visible { @apply outline-3 outline-offset-2 outline-brand-500; }
+  body { @apply bg-white font-sans text-ink-700 antialiased; font-size: 1.125rem; line-height: 1.55; overflow-x: clip; }
+  h1, h2, h3, h4 { @apply text-ink; font-family: var(--font-head); font-weight: 600; letter-spacing: -0.01em; line-height: 1.12; text-wrap: balance; }
+  :focus-visible { outline: 3px solid var(--color-brand-500); outline-offset: 3px; }
+  .on-blue :focus-visible, .on-red :focus-visible { outline-color: #fff; }
   img, video { max-width: 100%; height: auto; }
+  ::selection { background: var(--color-accent); color: #fff; }
 }
 
 @layer components {
-  .wrap { @apply mx-auto w-full max-w-7xl px-4 sm:px-6; }
-  .btn { @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:cursor-wait disabled:opacity-60; }
+  .wrap { @apply mx-auto w-full px-4 sm:px-6; max-width: 80rem; }
+  /* Buttons have a solid lower edge and sink when pressed. */
+  .btn { --edge: var(--color-navy); @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 py-2.5 text-lg text-white disabled:cursor-wait disabled:opacity-60; font-weight: 700; line-height: 1.2; box-shadow: 0 4px 0 var(--edge); transition: translate .15s, box-shadow .15s, background-color .2s; }
+  .btn:hover { @apply bg-brand-500; translate: 0 -2px; box-shadow: 0 6px 0 var(--edge); }
+  .btn:active { translate: 0 4px; box-shadow: 0 0 0 var(--edge); }
   .btn-dark { @apply bg-navy hover:bg-brand-700; }
-  .btn-accent { @apply bg-accent text-navy hover:bg-accent-600; }
-  .btn-light { @apply border border-line bg-white text-ink hover:bg-brand-50; }
-  .btn-wa { @apply bg-[#0f7a43] hover:bg-[#0b6235]; }
-  .btn-sm { @apply min-h-9 px-3 py-1.5; }
-  .field { @apply block min-h-11 w-full min-w-0 rounded-md border border-[#7d8796] bg-white px-3 py-2 text-base text-ink; }
-  .label { @apply mb-1 block text-sm font-semibold text-ink; }
-  .card { @apply rounded-md border border-line bg-white p-5 sm:p-6; }
-  .section-title { @apply text-2xl font-extrabold tracking-[-0.025em] text-navy sm:text-[2rem]; }
-  .section-title::after { content: ""; @apply mt-3 block h-[3px] w-12 rounded-full bg-[#065080]; }
+  .btn-accent { --edge: #8f0404; @apply bg-accent text-white hover:bg-[#d90909]; }
+  .btn-light { --edge: var(--color-line); @apply border-2 border-line bg-white text-brand-600 hover:bg-brand-50; }
+  .btn-white { --edge: #b9cdf3; @apply bg-white text-brand-600 hover:bg-brand-50; }
+  .btn-ghost { --edge: rgb(255 255 255 / .35); @apply border-2 border-white/60 bg-white/10 text-white hover:bg-white/25; }
+  .btn-wa { @apply bg-brand-600 hover:bg-brand-700; }
+  .btn-sm { @apply min-h-9 px-3 py-1.5 text-sm; }
+  .field { @apply block min-h-12 w-full min-w-0 rounded-xl border-2 border-[#8c9cc4] bg-white px-3 py-2 text-base text-ink; }
+  .label { @apply mb-1 block text-sm text-ink; font-weight: 600; }
+  .card { @apply rounded-xl border border-line bg-white p-5 sm:p-6; }
+  .h-sec { font-size: clamp(2.1rem, 1.4rem + 2.9vw, 3.9rem); font-weight: 700; font-style: italic; line-height: 1.02; }
+  .h-sec em { color: var(--color-accent); }
+  .on-blue .h-sec em { color: #ffd9d9; }
+  .sec { padding-block: clamp(4rem, 8vw, 7rem); }
+  .link { @apply text-brand-600 underline decoration-2 underline-offset-4; font-weight: 650; text-decoration-color: var(--color-accent); }
+  .link:hover { @apply text-accent-600; }
+  .slogan { font-family: var(--font-slogan); font-style: italic; font-weight: 600; letter-spacing: 0; }
 
-  .prose { @apply max-w-none text-[1.0625rem] leading-7; overflow-wrap: break-word; }
-  .prose h2 { @apply mt-10 mb-3 text-2xl; }
-  .prose h3 { @apply mt-6 mb-2 text-lg; }
-  .prose p { @apply my-4; }
-  .prose ul { @apply my-4 list-disc pl-6; }
-  .prose ol { @apply my-4 list-decimal pl-6; }
-  .prose li { @apply my-1.5; }
-  .prose a { @apply text-brand-600 underline underline-offset-2; }
-  .prose blockquote { @apply my-4 border-l-4 border-brand-500 pl-4; }
-  .prose table { @apply my-6 w-full border-collapse text-left text-base; }
-  .prose th, .prose td { @apply border border-line px-3 py-2 align-top; }
-  .prose th { @apply bg-brand-50 text-ink; }
-  .prose img, .prose video { @apply my-4 rounded-lg; }
-}
-
-@layer components {
+  .prose { @apply max-w-none; overflow-wrap: break-word; }
   .table { @apply w-full border-collapse bg-white text-left text-sm; }
   .table th, .table td { @apply border-b border-line px-3 py-2 align-top; }
   .scroll-x { @apply overflow-x-auto rounded-lg border border-line bg-white; }
 }
 
-/* Sidebar enquiry form on desktop: stays in view while the page scrolls, and is drawn tighter so it fits.
-   On a short screen it scrolls inside itself, so the send button stays reachable. */
+/* Long text: services, guides, policies. */
+.prose { line-height: 1.75; }
+.prose > :first-child { margin-top: 0; }
+.prose h2 { margin: 2.75rem 0 .75rem; font-size: 1.6rem; scroll-margin-top: 6rem; }
+.prose section:first-child h2 { margin-top: 0; }
+.prose h3 { margin: 1.75rem 0 .4rem; font-size: 1.2rem; }
+.prose p, .prose ul, .prose ol { margin: .9rem 0; max-width: 44rem; }
+.prose strong { color: var(--color-ink); font-weight: 650; }
+.prose ul > li { position: relative; margin: .5rem 0; padding-left: 1.75rem; }
+.prose ul > li::before { content: ''; position: absolute; left: 0; top: .42em; width: .95rem; height: .95rem; background: var(--color-accent);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.prose ol { list-style: decimal; padding-left: 1.4rem; }
+.prose ol > li { margin: .5rem 0; padding-left: .35rem; }
+.prose ol > li::marker { color: var(--color-accent-600); font-weight: 700; }
+.prose a { @apply text-brand-600 underline underline-offset-4; font-weight: 600; text-decoration-color: var(--color-accent); }
+.prose table { display: block; width: fit-content; max-width: 100%; margin: 1.5rem 0; overflow-x: auto; border-collapse: collapse; font-size: 1rem; line-height: 1.45; }
+.prose th { background: var(--color-brand-600); color: #fff; font-weight: 650; text-align: left; }
+.prose th:empty { background: var(--color-brand-700); }
+.prose th, .prose td { padding: .75rem 1rem; border: 1px solid var(--color-line); vertical-align: top; min-width: 9rem; }
+.prose tbody tr:nth-child(even) td { background: #f6f9fe; }
+.prose blockquote { margin: 1.25rem 0; padding: .75rem 1.25rem; background: var(--color-brand-50); }
+.prose img, .prose video { margin: 1rem 0; border-radius: .75rem; }
+
+/* Questions that open and close. Browsers that support it slide the answer open. */
+.faq { interpolate-size: allow-keywords; }
+.faq details { border-bottom: 1px solid var(--color-line); }
+.faq summary { position: relative; padding: 1.15rem 3.25rem 1.15rem 0; cursor: pointer; list-style: none; color: var(--color-ink); font-size: 1.125rem; font-weight: 650; line-height: 1.35; transition: color .2s; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary:hover { color: var(--color-accent-600); }
+.faq summary::before, .faq summary::after { content: ''; position: absolute; right: .5rem; top: 1.85rem; width: 1.1rem; height: 3px; border-radius: 2px; background: var(--color-accent); transition: rotate .3s; }
+.faq summary::after { rotate: 90deg; }
+.faq details[open] summary::after { rotate: 0deg; }
+.faq .answer { max-width: 44rem; padding: 0 2.5rem 1.35rem 0; }
+.faq .answer p + p { margin-top: .6rem; }
+.faq details::details-content { block-size: 0; overflow: clip; transition: block-size .35s ease, content-visibility .35s allow-discrete; }
+.faq details[open]::details-content { block-size: auto; }
+
+booking-form { scroll-margin-top: 6rem; }
+/* Floating label: <div class="fl"><input class="field" placeholder="hint"><label>. The label lies in the box and moves up, smaller,
+   once the box is chosen or filled; the hint shows only while the box is chosen. The placeholder must not be missing (" " if there is no hint).
+   fl-up keeps the label up, for lists and dates, which always show something. */
+.fl { position: relative; min-width: 0; }
+.fl .field { min-height: 3.3rem; padding: 1.2rem .8rem .2rem; }
+.fl label { position: absolute; left: calc(.8rem + 2px); top: 50%; translate: 0 -50%; color: #4a5880; font-size: var(--fl, 1rem); font-weight: 550; line-height: 1.2; white-space: nowrap; pointer-events: none; transform-origin: 0 50%; transition: top .18s, scale .18s, color .18s; }
+.fl textarea.field { padding-top: 1.6rem; } .fl textarea + label { top: 1.6rem; }
+.fl .field:is(:focus, :not(:placeholder-shown)) + label, .fl-up .field + label { top: .95rem; scale: var(--fs, .78); color: var(--color-brand-600); font-weight: 650; }
+.fl textarea:not(:placeholder-shown) + label { background: #fff; }
+.fl ::placeholder { color: transparent; opacity: 1; transition: color .18s; }
+.fl :focus::placeholder { color: #5f6d93; }
+@media (prefers-reduced-motion: reduce) { .fl label { transition: none; } }
+.field:user-invalid { border-color: var(--color-accent-600); background: #fff5f5; box-shadow: 0 0 0 1px var(--color-accent-600); }
+
 @media (min-width: 64rem) {
-  .sticky-form { position: sticky; top: 5rem; max-height: calc(100vh - 5.5rem); overflow-y: auto; }
-  .sticky-form .card { padding: 1rem 1.25rem; }
-  .sticky-form h2 { font-size: 1.125rem; line-height: 1.35; }
-  .sticky-form form { margin-top: 0.75rem; gap: 0.5rem 0.75rem; }
-  .sticky-form .label { margin-bottom: 0.125rem; font-size: 0.8125rem; }
-  .sticky-form .field { min-height: 2.375rem; padding-block: 0.25rem; font-size: 0.9375rem; }
-  .sticky-form textarea.field { height: 3.25rem; }
-  .sticky-form form > p:last-child { font-size: 0.75rem; }
+  .sticky-form { position: sticky; top: 6.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq details::details-content, .faq summary::after { transition: none; }
 }
 
-booking-form { scroll-margin-top: 5rem; }
-
-/* Required or wrong fields turn red once the visitor has tried them or pressed send. */
-.field:user-invalid { border-color: #b3261e; background: #fff5f4; box-shadow: 0 0 0 1px #b3261e; }
-
-/* Long-form pages: services, cities, guides. */
-.prose { font-size: 1.03rem; line-height: 1.8; color: #2f3b4d; }
-.prose h2 { @apply mt-12 mb-3 border-t border-line pt-7 text-[1.55rem] leading-snug font-extrabold tracking-[-0.02em] text-navy; scroll-margin-top: 6rem; }
-.prose section:first-child h2 { @apply mt-8 border-t-0 pt-0; }
-.prose h3 { @apply mt-7 mb-1.5 text-lg font-bold text-navy; }
-.prose p { @apply my-4; }
-.prose strong { @apply font-semibold text-navy; }
-.prose ul { @apply my-4 list-none pl-0; }
-.prose ul > li { @apply relative my-2 pl-6; }
-.prose ul > li::before { content: ''; @apply absolute top-[0.72em] left-1 size-1.5 bg-accent; }
-.prose ol { @apply my-4 pl-6; }
-.prose ol > li::marker { @apply font-bold text-brand-600; }
-.prose a { @apply font-medium text-brand-600 underline decoration-brand-600/30 underline-offset-[3px] hover:decoration-brand-600; }
-.prose table { @apply my-6 block w-full overflow-x-auto border-collapse text-left text-[0.95rem] leading-snug; }
-.prose thead th { @apply bg-navy font-semibold text-white; }
-.prose th, .prose td { @apply border border-line px-4 py-3 align-top; }
-.prose tbody tr:nth-child(even) td { background: #f7f9fc; }
-.prose tbody td:first-child { @apply font-semibold text-navy; }
-.prose blockquote { @apply my-5 border-l-4 border-accent bg-sand px-5 py-3; }
-.faq details { @apply border-b border-line; }
-.faq summary { @apply relative cursor-pointer list-none py-4 pr-10 text-[1.0625rem] leading-snug font-semibold text-navy hover:text-brand-600; }
-.faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: '+'; @apply absolute top-3.5 right-1 text-2xl leading-none font-normal text-brand-600; }
-.faq details[open] summary::after { content: '\2212'; }
-.faq .answer { @apply pb-4 text-[0.98rem] leading-relaxed; }
-.faq .answer p { @apply my-2; }
-.prose .faq details { @apply py-0; }
-.prose p, .prose ul, .prose ol { max-width: 52rem; }
+/* Moving scenes stop for people who ask for less motion. */
+@media (prefers-reduced-motion: reduce) { .scene, .scene * { animation: none !important; } }

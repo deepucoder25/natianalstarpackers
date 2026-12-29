@@ -15,6 +15,10 @@
     const swaps = ([[site.phoneIntl, now.phone && `+91${now.phone}`], [site.phone, now.phone], [site.addressText, now.address],
       [site.email, now.mail]] as [string | undefined, string | undefined][]).filter((s): s is [string, string] => !!s[0] && !!s[1] && s[0] !== s[1]);
     const swap = (text: string) => swaps.reduce((t, [from, to]) => t.split(from).join(to), text);
+    // The address line is hidden while the site was built without one.
+    if (now.address) {
+      document.querySelectorAll<HTMLElement>('[data-address]').forEach((line) => { line.hidden = false; line.querySelector('address')!.textContent = now.address!; });
+    }
     if (swaps.length) {
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -25,7 +29,7 @@
       document.querySelectorAll<HTMLAnchorElement>('a[href^="tel:"], a[href^="mailto:"]').forEach((a) => a.setAttribute('href', swap(a.getAttribute('href')!)));
       document.querySelectorAll('[aria-label*="Call "]').forEach((e) => e.setAttribute('aria-label', swap(e.getAttribute('aria-label')!)));
       if (now.address) {
-        document.querySelectorAll<HTMLAnchorElement>('a[href*="google.com/maps"]').forEach((a) => {
+        document.querySelectorAll<HTMLAnchorElement>('a[href*="google.com/maps"]:not([data-branch])').forEach((a) => {
           a.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(now.address!)}`;
         });
       }

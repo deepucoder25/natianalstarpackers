@@ -3,25 +3,44 @@ import Layout from '../modules/Template/Layout.astro';
 import PageHero from '../modules/Template/PageHero.astro';
 import Content from '../modules/Template/Content.astro';
 import BookingForm from '../modules/Contacts/BookingForm.astro';
+import Icon from '../modules/Template/Icon.astro';
 import { need, type PageContent } from '../lib/api';
 import { fillPage, businessLd } from '../lib/seo';
-import { site } from '../config/site';
+import { site, whatsappLink, mapLink } from '../config/site';
 
 const page = fillPage(await need<PageContent>('/pages/contact-us'));
 const crumbs = [{ name: 'Home', href: '/' }, { name: page.title, href: '/contact-us/' }];
 ---
 <Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={[businessLd(Astro.site)]}>
   <PageHero title={page.title} crumbs={crumbs} intro={page.intro} />
-  <div class="wrap mt-8 grid items-start gap-10 lg:grid-cols-[1fr_28rem]">
+  <div class="wrap ct">
+    <div class="ct-form"><BookingForm source="contact" layout="full" heading="Tell us about your move" /></div>
     <div>
-      <div class="card">
-        {site.phone && <p><span class="label">Phone</span><a class="text-2xl font-bold text-brand-600" href={`tel:${site.phoneIntl}`}>{site.phone}</a></p>}
-        {site.phone2 && <p class="mt-4"><span class="label">Second number</span><a class="text-xl font-bold text-brand-600" href={`tel:+91${site.phone2.replace(/\D/g, "").slice(-10)}`}>{site.phone2}</a></p>}
-        {<p class="mt-4" data-email hidden={!site.email}><span class="label">Email</span><a href={`mailto:${site.email}`}>{site.email}</a></p>}
-        <p class="mt-4"><span class="label">Address</span>{site.addressText}</p>
-      </div>
+      <ul class="ct-ways">
+        {site.phone && <li><a href={`tel:${site.phoneIntl}`}><Icon name="phone" size={26} /><span><small>Call</small>{site.phone}</span></a></li>}
+        {site.phone2 && <li><a href={`tel:+91${site.phone2.replace(/\D/g, '').slice(-10)}`}><Icon name="phone" size={26} /><span><small>Second number</small>{site.phone2}</span></a></li>}
+        {site.whatsapp && <li><a href={whatsappLink()} target="_blank" rel="noopener"><Icon name="whatsapp" size={26} /><span><small>WhatsApp</small>Send your item list</span></a></li>}
+        <li data-email hidden={!site.email}><Icon name="mail" size={26} /><a href={`mailto:${site.email ?? ''}`}>{site.email}</a></li>
+        {site.branches.map((b) => <li><a href={mapLink(b.address)} data-branch target="_blank" rel="noopener"><Icon name="pin" size={26} /><span class="ct-office"><small>{b.city}</small>{b.address}</span></a></li>)}
+        {!site.branches.length && <li data-address hidden={!site.addressText}><Icon name="pin" size={26} /><address class="not-italic">{site.addressText}</address></li>}
+      </ul>
       <Content page={page} />
     </div>
-    <BookingForm source="contact" heading="Send an enquiry" compact />
   </div>
+  <div class="h-20 sm:h-28"></div>
 </Layout>
+<style>
+  .ct { display: grid; gap: 2.5rem; position: relative; margin-top: -2.25rem; }
+  .ct-form :global(.bf) { box-shadow: 0 10px 0 var(--color-accent), 0 40px 60px -24px rgb(1 27 78 / .6); }
+  .ct-ways { margin-bottom: 2.5rem; }
+  .ct-ways li { margin-bottom: .8rem; border-radius: 1.25rem; background: var(--color-brand-50); color: var(--color-brand-600); }
+  .ct-ways li[hidden] { display: none; }
+  .ct-ways li > a:has(span), .ct-ways li:not(:has(span)) { display: flex; align-items: center; gap: 1.1rem; padding: 1rem 1.25rem; }
+  .ct-ways li:not(:has(span))[hidden] { display: none; }
+  .ct-ways :global(svg) { box-sizing: content-box; padding: .8rem; border-radius: 1rem; background: var(--color-accent); color: #fff; }
+  .ct-ways a, .ct-ways address { font-size: clamp(1.25rem, 1rem + 1vw, 1.7rem); font-weight: 750; line-height: 1.25; }
+  .ct-ways .ct-office { font-size: 1.1rem; font-weight: 600; line-height: 1.4; } .ct-ways :global(svg) { flex: none; }
+  .ct-ways a:hover { color: var(--color-accent-600); }
+  .ct-ways small { display: block; color: var(--color-ink-500); font-size: 1rem; font-weight: 500; }
+  @media (min-width: 64rem) { .ct { grid-template-columns: 1.25fr 1fr; gap: 5rem; } .ct > :last-child { padding-top: 5rem; } }
+</style>

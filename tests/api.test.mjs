@@ -60,7 +60,7 @@ async function login(username) {
 
 const enquiry = (over = {}) => ({
   name: 'Test Customer', phone: '98765 43210', requirements: 'Please call me about a new project.',
-  serviceType: 'Service One', source: 'contact', elapsedMs: 5000, ...over,
+  serviceType: 'Home Shifting', source: 'contact', elapsedMs: 5000, ...over,
 });
 
 let owner, ops, editor;
@@ -102,7 +102,7 @@ describe('bookings', () => {
   });
 
   test('filters, updates status, records notes and history', async () => {
-    const { body } = await call('/admin/bookings?service=Service%20One&status=new&q=Test', { session: ops });
+    const { body } = await call('/admin/bookings?service=Home%20Shifting&status=new&q=Test', { session: ops });
     const id = body.items[0].id;
     assert.equal((await call('/admin/bookings?from=2999-01-01', { session: ops })).body.total, 0);
     const updated = await call(`/admin/bookings/${id}`, { method: 'PATCH', session: ops, body: { status: 'contacted' } });
@@ -225,9 +225,9 @@ test('media: verifies content, serves safely and warns before deleting used file
 });
 
 test('services are public only once published', async () => {
-  assert.equal((await call('/services/service-one')).status, 404);
-  cli('service', 'publish', 'service-one');
-  assert.equal((await call('/services/service-one')).status, 200);
+  assert.equal((await call('/services/home-shifting')).status, 404);
+  cli('service', 'publish', 'home-shifting');
+  assert.equal((await call('/services/home-shifting')).status, 200);
 });
 
 test('only the owner changes contact details, and every page can read them', async () => {

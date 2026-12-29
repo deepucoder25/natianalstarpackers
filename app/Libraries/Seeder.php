@@ -78,6 +78,20 @@ final class Seeder
         }
     }
 
+    /** Puts a photo in the media library, in the same sizes as an upload from the admin panel. */
+    private static function cover(string $file, string $alt): int
+    {
+        $id = Vp::uuid();
+        $copies = ["{$id}.webp" => [1600, 100_000, 78]];
+        foreach (Files::IMAGE_WIDTHS as $width) {
+            $copies["{$id}-{$width}.webp"] = [$width, 100_000, 72];
+        }
+        $saved = Files::saveImage($file, $copies, "The photo {$file} could not be read");
+
+        return Db::instance()->insert('media', ['kind' => 'image', 'filename' => "{$id}.webp", 'alt' => $alt, 'caption' => '',
+            'width' => $saved['width'], 'height' => $saved['height'], 'size_bytes' => $saved['size'], 'created_at' => Vp::now()]);
+    }
+
     /** Re-running refreshes page text from the files but keeps each draft or published choice. */
     public static function run(): int
     {
@@ -93,15 +107,23 @@ final class Seeder
                 $pages++;
             }
             // Starter blog posts are added once, so edits made in the admin panel are kept.
+            // A photo beside the text, <slug>.webp, becomes the post's picture and goes into the media library.
             foreach (glob("{$content}/blogs/*.md") as $file) {
                 $slug = basename($file, '.md');
-                if ($db->get('SELECT 1 FROM blogs WHERE slug = ?', $slug)) {
+                [$meta, $body] = self::split(file_get_contents($file));
+                $photo = substr($file, 0, -3) . '.webp';
+                $old = $db->get('SELECT id, featured_media_id, created_at, updated_at FROM blogs WHERE slug = ?', $slug);
+                if ($old) {
+                    // Only a post nobody has saved in the admin panel yet still gets its picture.
+                    if (! $old['featured_media_id'] && $old['created_at'] === $old['updated_at'] && is_file($photo)) {
+                        $db->run('UPDATE blogs SET featured_media_id = ? WHERE id = ?', self::cover($photo, $meta['imageAlt'] ?? $meta['title']), $old['id']);
+                    }
                     continue;
                 }
-                [$meta, $body] = self::split(file_get_contents($file));
                 $now = Vp::now();
                 $db->insert('blogs', ['title' => $meta['title'], 'slug' => $slug, 'excerpt' => $meta['excerpt'],
                     'body_md' => trim($body), 'meta_title' => $meta['metaTitle'], 'meta_description' => $meta['metaDescription'],
+                    'featured_media_id' => is_file($photo) ? self::cover($photo, $meta['imageAlt'] ?? $meta['title']) : null,
                     'status' => 'published', 'published_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
             }
             // Services: content/services/<slug>.md, listed in the order of their "order:" header (then by file name).

@@ -1,5 +1,5 @@
 title: Customer Reviews
 metaTitle: Customer Reviews | {{company}}
-metaDescription: Reviews written by customers of {{company}}, published after approval, with the date and where each was written.
+metaDescription: Read what customers say about house and office shifting with {{company}}, or write about your own move.
 ---
-What our customers say about working with us. Reviews are published after a quick check.
+Written by people who moved with us. We check that a review is genuine before it is published, and we don't edit the words.

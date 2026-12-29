@@ -1,0 +1,9 @@
+---
+// A photo from the gallery folder, lazy-loaded, with its own alt text.
+import type { Photo } from '../../lib/assets';
+interface Props { photo: Photo; sizes?: string; class?: string; priority?: boolean; alt?: string }
+const { photo, sizes = '(min-width: 64rem) 34rem, 92vw', class: className, priority = false, alt = photo.caption } = Astro.props;
+const large = photo.variants.at(-1)!;
+---
+<img src={photo.variants[0]!.src} srcset={photo.variants.map((v) => `${v.src} ${v.width}w`).join(', ')} sizes={sizes}
+  width={large.width} height={large.height} alt={alt} loading="lazy" decoding="async" fetchpriority={priority ? 'high' : undefined} class={className} />

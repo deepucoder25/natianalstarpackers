@@ -16,7 +16,23 @@ use CodeIgniter\Controller;
  */
 class Site extends Controller
 {
+    /** Sends the page compressed when the browser accepts it: about a fifth of the size. */
     public function page(): mixed
+    {
+        $response = $this->answer();
+        $body = (string) $response->getBody();
+        if ($body === '' || ! function_exists('gzencode') || ini_get('zlib.output_compression')) {
+            return $response;
+        }
+        $response->setHeader('Vary', 'Accept-Encoding');
+        if (preg_match('/\bgzip\b(?!\s*;\s*q=0(\.0*)?\s*(,|$))/i', $this->request->getHeaderLine('Accept-Encoding'))) {
+            $response->setHeader('Content-Encoding', 'gzip')->setBody(gzencode($body, 6));
+        }
+
+        return $response;
+    }
+
+    private function answer(): mixed
     {
         $path = trim($this->request->getPath(), '/');
         if (str_starts_with($path, 'api/')) {
@@ -74,7 +90,7 @@ class Site extends Controller
                 'PUBLISHED' => $post['published_at'], 'DATE' => self::date($post['published_at'])
                     . ($post['category'] ? " · {$post['category']}" : ''),
                 'IMAGE' => $post['image'] ? explode('.', $post['image'])[0] : '', 'IMAGE_ALT' => $post['image_alt'] ?? ''],
-            'blocks' => ['image' => (bool) $post['image'], 'excerpt' => $post['excerpt'] !== ''],
+            'blocks' => ['image' => (bool) $post['image'], 'noimage' => ! $post['image'], 'excerpt' => $post['excerpt'] !== ''],
         ];
     }
 

@@ -1,7 +1,6 @@
 ---
 import Layout from '../../modules/Template/Layout.astro';
 import PageHero from '../../modules/Template/PageHero.astro';
-import Cta from '../../modules/Contacts/Cta.astro';
 import BlogCard from '../../modules/Blog/BlogCard.astro';
 import { need, type PageContent } from '../../lib/api';
 import { fillPage } from '../../lib/seo';
@@ -13,11 +12,11 @@ const crumbs = [{ name: 'Home', href: '/' }, { name: 'Blog', href: '/blog/' }];
 ---
 <Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs}>
   <PageHero title={page.title} crumbs={crumbs} intro={page.intro} />
-  <div class="wrap mt-8">
+  <div class="wrap mt-10">
     <Fragment set:html={'<!--if:empty-->'} />
-    <p>No articles have been published yet.</p>
+    <p>No guides have been published yet.</p>
     <Fragment set:html={'<!--/if:empty-->'} />
-    <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <ul class="bc-list">
       <Fragment set:html={'<!--repeat:post-->'} />
       <li><BlogCard post={templatePost} /></li>
       <Fragment set:html={'<!--/repeat:post-->'} />
@@ -29,5 +28,5 @@ const crumbs = [{ name: 'Home', href: '/' }, { name: 'Blog', href: '/blog/' }];
     </nav>
     <Fragment set:html={'<!--/if:pager-->'} />
   </div>
-  <Cta />
+  <div class="h-16 sm:h-24"></div>
 </Layout>

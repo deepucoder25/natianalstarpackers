@@ -1,0 +1,54 @@
+---
+// All services as white cards of one size: a photo cut at a slant with a red line under it, like the picture at the top of the page.
+import ServiceVisual from '../Services/ServiceVisual.astro';
+import Thing from '../Art/Thing.astro';
+import Icon from '../Template/Icon.astro';
+import { getServices } from '../../lib/api';
+const services = await getServices();
+---
+<section class="sec sc" aria-labelledby="sc-title">
+  <div class="wrap">
+    <div class="sc-head">
+      <h2 id="sc-title" class="h-sec">Take the whole move, or <em>only the part you need</em></h2>
+      <p>Eight services. Book one, or put several in the same quote.</p>
+    </div>
+    <ul>
+      {services.map((s) => (
+        <li><a href={`/services/${s.slug}/`}>
+          <span class="sc-top"><span class="sc-pic"><ServiceVisual slug={s.slug} name={s.name} sizes="(min-width: 64rem) 19rem, 46vw" /></span></span>
+          <span class="sc-icon"><Thing name={s.slug} size={44} /></span>
+          <h3>{s.name}</h3>
+          <span class="sc-text">{s.summary}</span>
+          <span class="sc-go">See details<i><Icon name="arrow" size={18} /></i></span>
+        </a></li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .sc { background: linear-gradient(#fff, var(--color-brand-50) 9rem); padding-top: clamp(2.5rem, 5vw, 4rem); }
+  .sc-head { max-width: 50rem; margin-inline: auto; text-align: center; } .sc-head p { margin-top: .8rem; font-size: 1.2rem; }
+  ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin-top: 2rem; }
+  a { --cut: 1.5rem; position: relative; display: flex; flex-direction: column; height: 100%; padding-bottom: .9rem; overflow: hidden; border-radius: 1.25rem; background: #fff; box-shadow: 0 1px 0 var(--color-line), 0 16px 32px -22px rgb(1 27 78 / .55); transition: translate .3s, box-shadow .3s; }
+  .sc-top { display: block; height: 8rem; background: linear-gradient(transparent calc(100% - var(--cut) - 6px), var(--color-accent) 0); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), 0 100%); }
+  .sc-pic { display: block; height: calc(100% - 5px); overflow: hidden; background: var(--color-brand-100); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), 0 100%); }
+  .sc-pic :global(:is(img, svg)) { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale .6s cubic-bezier(.2, .8, .2, 1); }
+  .sc-icon { align-self: flex-end; margin: -2.9rem .7rem 0 0; padding: .4rem; border-radius: .9rem; background: #fff; box-shadow: 0 6px 16px -6px rgb(1 27 78 / .55); z-index: 1; transition: rotate .3s; }
+  .sc-icon :global(svg) { display: block; width: 2rem; height: 2rem; }
+  h3 { margin: .35rem .85rem 0; font-size: 1.12rem; transition: color .2s; }
+  .sc-text { display: none; margin: .45rem 1.3rem 1rem; line-height: 1.4; }
+  .sc-go { display: flex; align-items: center; justify-content: space-between; margin: auto .85rem 0; padding-top: .6rem; color: var(--color-brand-600); font-size: 1rem; font-weight: 700; }
+  i { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--color-brand-50); transition: background-color .2s, color .2s, translate .2s; }
+  @media (hover: hover) {
+    a:hover { translate: 0 -6px; box-shadow: 0 30px 44px -24px rgb(1 27 78 / .7); } a:hover h3 { color: var(--color-brand-600); }
+    a:hover .sc-pic :global(:is(img, svg)) { scale: 1.07; } a:hover .sc-icon { rotate: -8deg; } a:hover i { background: var(--color-accent); color: #fff; translate: 3px 0; }
+  }
+  @media (min-width: 44rem) {
+    ul { gap: 1.25rem; } a { --cut: 2.2rem; padding-bottom: 1.1rem; border-radius: 1.5rem; } .sc-top { height: 12.5rem; } .sc-text { display: block; }
+    .sc-icon { margin: -3.9rem 1.1rem 0 0; padding: .55rem; border-radius: 1.1rem; } .sc-icon :global(svg) { width: 2.75rem; height: 2.75rem; }
+    h3 { margin: .5rem 1.3rem 0; font-size: 1.4rem; } .sc-go { margin-inline: 1.3rem; padding-top: .8rem; border-top: 1px solid var(--color-line); font-size: 1.1rem; } i { width: 2.3rem; height: 2.3rem; }
+  }
+  @media (min-width: 64rem) { ul { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 2.75rem; } }
+  @media (64rem <= width < 78rem) { h3 { font-size: 1.2rem; } }
+  @media (prefers-reduced-motion: reduce) { a, .sc-pic :global(*), .sc-icon, i { transition: none !important; } }
+</style>

@@ -1,0 +1,26 @@
+---
+// A short, plain introduction to the company: one photo and three paragraphs. The full page is /about-us/.
+import Picture from '../Template/Picture.astro';
+import { photo } from '../../lib/assets';
+const pic = photo('movers-loading-wrapped-sofa-into-truck');
+---
+<section class="sec" aria-labelledby="ai-title">
+  <div class="wrap ai">
+    {pic && <Picture photo={pic} sizes="(min-width: 60rem) 31rem, 92vw" />}
+    <div>
+      <h2 id="ai-title" class="h-sec">About <em>National Star</em></h2>
+      <p>National Star Packers and Movers shifts homes and offices across India. We also send cars and bikes by carrier, and we can store your things if the new place isn't ready yet.</p>
+      <p>Before giving a price, we ask which floor you live on, whether there is a lift and where the truck can stand. All of this changes the cost. The quote comes in writing, with packing, labour, transport and tax on separate lines.</p>
+      <p>Sofas and cupboards are wrapped in foam, corrugated sheet and film. Glass goes into small cartons, and every carton is marked with its room. You keep a copy of the item list, so you can check it when the truck reaches your new address.</p>
+      <a class="btn" href="/about-us/">Read more about us</a>
+    </div>
+  </div>
+</section>
+<style>
+  .ai { display: grid; gap: 2rem; align-items: center; } .ai > * { min-width: 0; }
+  .ai > :global(img) { display: block; width: 100%; height: clamp(16rem, 62vw, 26rem); border-radius: 1.25rem; object-fit: cover; object-position: 50% 45%; }
+  p { margin-top: 1rem; font-size: 1.15rem; line-height: 1.6; } h2 + p { margin-top: 1.25rem; }
+  .btn { margin-top: 1.75rem; }
+  /* Twelve columns: the photo takes five, the words seven. */
+  @media (min-width: 60rem) { .ai { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2.5rem; } .ai > :global(img) { grid-column: span 5; height: 29rem; } .ai > div { grid-column: span 7; } }
+</style>

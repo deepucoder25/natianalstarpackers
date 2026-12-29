@@ -1,0 +1,142 @@
+---
+// Real packing photos in a slider that moves only when the visitor moves it: arrows, small photos, dragging, swiping or arrow keys.
+// The photo in the middle is the large one. All photos of assets/img/gallery appear here.
+import Picture from '../Template/Picture.astro';
+import Icon from '../Template/Icon.astro';
+import { assets } from '../../lib/assets';
+const all = assets.gallery;
+// Begin inside the row, so there is a photo on both sides.
+const start = Math.min(2, all.length - 1);
+---
+{all.length > 2 && (
+  <photo-slider class="ps block" data-start={start}>
+    <section class="sec" aria-labelledby="ps-title">
+      <div class="wrap ps-head">
+        <h2 id="ps-title" class="h-sec">This is what <em>ready to load</em> looks like</h2>
+        <p>Covered on every side, tight, and tied so it can be lifted. If you can still see bare wood or fabric, the packing isn't finished.</p>
+      </div>
+      <div class="ps-stage">
+        <ul data-row tabindex="0" aria-label="Photos of packed goods">
+          {all.map((p, i) => <li class:list={[i === start && 'on']}><Picture photo={p} sizes="(min-width: 48rem) 34rem, 80vw" /></li>)}
+        </ul>
+        <button type="button" class="prev" data-step="-1" aria-label="Previous photo"><Icon name="arrow" size={26} /></button>
+        <button type="button" class="next" data-step="1" aria-label="Next photo"><Icon name="arrow" size={26} /></button>
+      </div>
+      <div class="wrap ps-foot">
+        <p aria-live="polite"><b data-now>{start + 1} / {all.length}</b><span data-caption>{all[start]!.caption}</span></p>
+        <div class="ps-small">{all.map((p, i) => <button type="button" data-go={i} aria-label={`Photo ${i + 1}: ${p.caption}`} aria-current={i === start ? 'true' : undefined}><Picture photo={p} sizes="5rem" alt="" /></button>)}</div>
+        <a class="btn" href="/gallery/">See all photos</a>
+      </div>
+    </section>
+  </photo-slider>
+)}
+<style>
+  .ps { overflow: clip; background: #fff; text-align: center; }
+  .ps-head p { max-width: 40rem; margin: .9rem auto 0; font-size: 1.15rem; }
+  .ps-stage { position: relative; margin-top: 2rem; }
+  ul { --w: min(78vw, 34rem); position: relative; display: flex; gap: .5rem; padding: 1rem calc(50% - var(--w) / 2) 1.75rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; cursor: grab; }
+  ul::-webkit-scrollbar { display: none; }
+  ul:global(.drag) { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+  ul:focus-visible { outline-offset: -4px; }
+  li { flex: none; width: var(--w); aspect-ratio: 4 / 3; overflow: hidden; border-radius: 1.5rem; background: var(--color-brand-50); scroll-snap-align: center; scale: .84; opacity: .55; transition: scale .35s, opacity .35s, box-shadow .35s; }
+  li:global(.on) { scale: 1; opacity: 1; box-shadow: 0 22px 36px -20px rgb(1 27 78 / .65); }
+  li :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .ps-stage > button { position: absolute; top: calc(50% - .4rem); display: grid; place-items: center; width: 3.5rem; height: 3.5rem; translate: 0 -50%; border: 3px solid #fff; border-radius: 50%; background: var(--color-accent); color: #fff; box-shadow: 0 8px 20px -8px rgb(1 27 78 / .8); cursor: pointer; transition: background-color .2s; }
+  .ps-stage > button:hover { background: var(--color-brand-600); }
+  .prev { left: max(.5rem, 50% - 20.5rem); } .prev :global(svg) { rotate: 180deg; } .next { right: max(.5rem, 50% - 20.5rem); }
+  .ps-foot p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: .1rem .8rem; min-height: 3.4rem; }
+  .ps-foot b { color: var(--color-accent-600); font-family: var(--font-head); font-size: 1.2rem; font-weight: 600; } .ps-foot span { color: var(--color-ink); font-weight: 600; }
+  .ps-small { display: none; }
+  .ps-foot .btn { margin-top: 1rem; }
+  @media (min-width: 48rem) {
+    .ps-foot p { min-height: 0; }
+    .ps-small { display: flex; justify-content: center; gap: .6rem; margin-block: 1.25rem .9rem; }
+    .ps-small button { width: 5rem; height: 3.75rem; overflow: hidden; border: 3px solid transparent; border-radius: .8rem; cursor: pointer; opacity: .65; transition: opacity .2s, border-color .2s; }
+    .ps-small button:hover { opacity: 1; } .ps-small [aria-current] { border-color: var(--color-accent); opacity: 1; }
+    .ps-small :global(img) { width: 100%; height: 100%; border-radius: .5rem; object-fit: cover; }
+  }
+  @media (width < 48rem) { .ps-stage > button { width: 3rem; height: 3rem; } }
+  @media (prefers-reduced-motion: reduce) { li { transition: none; } }
+</style>
+<script>
+  class PhotoSlider extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return;
+      this.dataset.ready = 'yes';
+      const row = this.querySelector<HTMLElement>('[data-row]')!;
+      const cards = [...row.children] as HTMLElement[];
+      const small = [...this.querySelectorAll<HTMLElement>('[data-go]')];
+      const calm = matchMedia('(prefers-reduced-motion: reduce)');
+      const place = (i: number) => cards[i]!.offsetLeft - (row.clientWidth - cards[i]!.offsetWidth) / 2;
+      // now: the photo in the middle. aim: the one we are moving to, so quick clicks count one by one.
+      let now = Number(this.dataset.start), aim = now;
+
+      const mark = (i: number) => {
+        if (i === now) return;
+        now = i;
+        cards.forEach((card, n) => card.classList.toggle('on', n === i));
+        small.forEach((button, n) => (n === i ? button.setAttribute('aria-current', 'true') : button.removeAttribute('aria-current')));
+        this.querySelector('[data-now]')!.textContent = `${i + 1} / ${cards.length}`;
+        this.querySelector('[data-caption]')!.textContent = cards[i]!.querySelector('img')!.alt;
+      };
+      const nearest = () => cards.reduce((best, _, i) => (Math.abs(place(i) - row.scrollLeft) < Math.abs(place(best) - row.scrollLeft) ? i : best), 0);
+      const go = (i: number, smooth = true) => {
+        // After the last photo comes the first one again.
+        aim = (i + cards.length) % cards.length;
+        row.scrollTo({ left: place(aim), behavior: smooth && !calm.matches ? 'smooth' : 'instant' });
+      };
+
+      // Also runs once at the start, as soon as the slider is on or near the screen.
+      new ResizeObserver(() => go(now, false)).observe(row);
+      let rest = 0;
+      row.addEventListener('scroll', () => {
+        mark(nearest());
+        clearTimeout(rest);
+        rest = window.setTimeout(() => { aim = now; }, 160);
+      }, { passive: true });
+
+      this.addEventListener('click', (e) => {
+        const button = (e.target as HTMLElement).closest<HTMLElement>('[data-step], [data-go]');
+        if (button) go(button.dataset.go ? Number(button.dataset.go) : aim + Number(button.dataset.step));
+      });
+      row.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        e.preventDefault();
+        go(aim + (e.key === 'ArrowRight' ? 1 : -1));
+      });
+
+      // Dragging with the mouse. Fingers use the browser's own swiping.
+      let from = 0, left = 0, moved = 0, held = false;
+      row.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        held = true; from = e.clientX; left = row.scrollLeft; moved = 0;
+        row.setPointerCapture(e.pointerId);
+      });
+      row.addEventListener('pointermove', (e) => {
+        if (!held) return;
+        moved = e.clientX - from;
+        if (Math.abs(moved) > 4) row.classList.add('drag');
+        if (row.classList.contains('drag')) row.scrollLeft = left - moved;
+      });
+      const release = (e: PointerEvent) => {
+        if (!held) return;
+        held = false;
+        if (row.classList.contains('drag')) {
+          // A short pull is enough for the next photo.
+          const begun = cards.reduce((best, _, i) => (Math.abs(place(i) - left) < Math.abs(place(best) - left) ? i : best), 0);
+          const near = nearest();
+          const to = near === begun && Math.abs(moved) > 50 ? begun - Math.sign(moved) : near;
+          go(Math.min(cards.length - 1, Math.max(0, to)));
+          setTimeout(() => row.classList.remove('drag'), 450);
+        } else {
+          // A plain click on a photo at the side brings it to the middle.
+          const hit = cards.findIndex((card) => { const r = card.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right; });
+          if (hit >= 0) go(hit);
+        }
+      };
+      row.addEventListener('pointerup', release);
+      row.addEventListener('pointercancel', release);
+    }
+  }
+  if (!customElements.get('photo-slider')) customElements.define('photo-slider', PhotoSlider);
+</script>

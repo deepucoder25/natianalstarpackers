@@ -1,18 +1,66 @@
 ---
-// The three newest posts, for the home page. Read when the site is built.
+// The four newest guides, for the home page: small cards in one row.
+// They are built into the page for search engines. The script then asks for the newest ones,
+// so a post saved in the admin panel appears here without a new build.
 import { need } from '../../lib/api';
 import BlogCard, { type Post } from './BlogCard.astro';
-
-const { items } = await need<{ items: Post[] }>('/blogs?limit=3');
+const { items } = await need<{ items: Post[] }>('/blogs?limit=4');
+const blank: Post = { slug: '', title: '', excerpt: '', published_at: new Date(0).toISOString() };
 ---
-{items.length > 0 && (
-  <section class="wrap mt-12" aria-labelledby="blog-title">
-    <div class="flex flex-wrap items-baseline justify-between gap-2">
-      <h2 id="blog-title" class="section-title mb-6">Latest from our blog</h2>
-      <a class="font-semibold text-brand-600 underline" href="/blog/">All articles</a>
-    </div>
-    <ul class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((post) => <li><BlogCard post={post} level="h3" /></li>)}
-    </ul>
-  </section>
-)}
+<section class="wrap sec bt" aria-labelledby="bt-title" data-guides hidden={!items.length}>
+  <div class="bt-head"><h2 id="bt-title" class="h-sec">Read this <em>before you pack</em></h2><a class="btn btn-light" href="/blog/">All guides</a></div>
+  <ul>{items.map((p) => <li><BlogCard post={p} level="h3" short /></li>)}</ul>
+  <template><li><BlogCard post={blank} level="h3" short /></li></template>
+</section>
+<style>
+  .bt[hidden] { display: none; }
+  .bt-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; }
+  ul { display: grid; gap: 1rem; margin-top: 1.75rem; }
+  li { min-width: 0; }
+  li :global(.bc) { border-radius: 1rem; }
+  li :global(.bc-pic) { border: 0; }
+  li :global(.bc-text) { gap: .35rem; padding: 1rem 1.1rem 1.1rem; }
+  li :global(h3) { font-size: 1.15rem; }
+  li :global(.bc-date) { font-size: .88rem; }
+  /* Phone: a small photo with the title beside it. */
+  @media (max-width: 35.99rem) { li :global(.bc) { flex-direction: row; } li :global(.bc-pic) { position: relative; width: 36%; aspect-ratio: auto; } li :global(.bc-pic img) { position: absolute; inset: 0; } }
+  @media (min-width: 36rem) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 60rem) { ul { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1.25rem; } li { max-width: 26rem; } }
+</style>
+<script>
+  import type { Post } from './BlogCard.astro';
+  const API = import.meta.env.PUBLIC_API_URL || '/api/v1';
+  // The website's own address, with the folder it sits in.
+  const SITE = API.replace(/api\/v1\/?$/, '');
+
+  document.addEventListener('astro:page-load', async () => {
+    const section = document.querySelector<HTMLElement>('[data-guides]');
+    if (!section) return;
+    const items: Post[] | undefined = await fetch(`${API}/blogs?limit=4`).then((r) => (r.ok ? r.json() : null), () => null).then((d) => d?.items);
+    if (!items) return;
+    const list = section.querySelector('ul')!;
+    const blank = section.querySelector('template')!;
+    const cards = items.map((post) => {
+      const item = (blank.content.cloneNode(true) as DocumentFragment).querySelector('li')!;
+      const file = (width: number) => `${API}/media/file/${post.image!.replace('.webp', `-${width}.webp`)}`;
+      const link = item.querySelector('a')!;
+      link.href = `${SITE}blog/${post.slug}/`;
+      link.textContent = post.title;
+      const time = item.querySelector('time')!;
+      time.dateTime = post.published_at;
+      time.textContent = new Date(post.published_at).toLocaleDateString('en-IN', { dateStyle: 'long', timeZone: 'Asia/Kolkata' }) + (post.category ? ` · ${post.category}` : '');
+      const img = item.querySelector('img');
+      if (img && post.image) {
+        img.sizes = '(min-width: 36rem) 24rem, 40vw';
+        img.srcset = `${file(480)} 480w, ${file(960)} 960w`;
+        img.src = file(480);
+        img.alt = post.image_alt ?? '';
+      }
+      return item;
+    });
+    // The cards already on the page stay when nothing has changed, so the photos do not blink.
+    const print = (all: Iterable<Element>) => [...all].map((c) => [c.querySelector('a')!.pathname, c.textContent!.replace(/\s+/g, ' ').trim(), c.querySelector('img')?.getAttribute('src')].join()).join();
+    if (print(cards) !== print(list.children)) list.replaceChildren(...cards);
+    section.hidden = !items.length;
+  });
+</script>

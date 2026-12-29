@@ -1,30 +1,57 @@
 ---
 // Home page: the data is prepared here, each section is its own file in modules/Home.
-// Reorder, remove or add sections below. The text comes from content/pages/home.md.
+// Heading, intro, the two text sections and the questions come from content/pages/home.md.
 import Layout from '../modules/Template/Layout.astro';
 import Hero from '../modules/Home/Hero.astro';
-import ServicesWidget from '../modules/Home/ServicesWidget.astro';
-import Process from '../modules/Home/Process.astro';
+import PromiseBadges from '../modules/Home/PromiseBadges.astro';
+import ServiceCards from '../modules/Home/ServiceCards.astro';
+import AboutIntro from '../modules/Home/AboutIntro.astro';
+import MoveSteps from '../modules/Home/MoveSteps.astro';
+import HomeText from '../modules/Home/HomeText.astro';
+import PhotoSlider from '../modules/Home/PhotoSlider.astro';
 import ReviewSlider from '../modules/Reviews/ReviewSlider.astro';
-import IntroWidget from '../modules/Home/IntroWidget.astro';
+import HomeFaq from '../modules/Home/HomeFaq.astro';
 import BlogTeasers from '../modules/Blog/BlogTeasers.astro';
-import Cta from '../modules/Contacts/Cta.astro';
-import { need, type PageContent } from '../lib/api';
+import { need, getServices, type PageContent } from '../lib/api';
 import { fillPage, businessLd, absolute, faqLd } from '../lib/seo';
-import { assets } from '../lib/assets';
+import { photo } from '../lib/assets';
 import { site } from '../config/site';
 
 const page = fillPage(await need<PageContent>('/pages/home'));
-const schema = [businessLd(Astro.site), { '@type': 'WebSite', name: site.name, url: absolute('/', Astro.site) }, ...faqLd(page.faqs)];
+const services = await getServices();
+const schema = [
+  { ...businessLd(Astro.site), hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Packing and moving services',
+    itemListElement: services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name, url: absolute(`/services/${s.slug}/`, Astro.site) } })) } },
+  { '@type': 'WebSite', name: site.name, url: absolute('/', Astro.site) }, ...faqLd(page.faqs),
+];
 ---
-<Layout title={page.metaTitle} description={page.metaDescription} schema={schema} image={assets.hero?.[1]?.src}>
-  <Hero title={page.title} />
-  {/* Order: what we do, proof, how it works, who we are, advice, answers, then the ask. */}
-  <ServicesWidget />
+<Layout title={page.metaTitle} description={page.metaDescription} schema={schema} preload={photo('packed-living-room-furniture-before-house-shifting')?.variants} preloadSizes="(min-width: 64rem) 36rem, 74vw">
+  <Hero title={page.title} intro={page.intro} />
+  <PromiseBadges />
+  <ServiceCards />
+  <HomeText section={page.sections[0]} />
+  <AboutIntro />
+  <MoveSteps />
+  <HomeText section={page.sections[1]} />
+  <PhotoSlider />
   <ReviewSlider />
-  <Process />
-  <IntroWidget page={page} only="main" />
+  <HomeFaq faqs={page.faqs} />
   <BlogTeasers />
-  <IntroWidget page={page} only="faq" />
-  <Cta heading="Ready to get started?" />
 </Layout>
+
+<style is:global>
+  /* The browser lays out these sections only when the visitor comes near them, so the page opens faster.
+     --h is about how tall each one is, without its padding, on a phone, --t on a tablet and --d on a computer; it keeps the scrollbar steady.
+     The reviews are left out: they stay hidden until there is one, and would leave a gap here. */
+  main > :is(.sc, .ht, .sc ~ .sec, .ms, .ps, .hf) { content-visibility: auto; contain-intrinsic-block-size: auto var(--h); }
+  main > .sc { --h: 1158px; --t: 1725px; --d: 1032px; }
+  main > .sc ~ .sec { --h: 892px; --t: 859px; --d: 464px; }
+  main > .sc ~ .ht { --h: 1468px; --t: 859px; --d: 684px; }
+  main > .sc + .ht { --h: 1828px; --t: 1034px; --d: 797px; }
+  main > .ms { --h: 1484px; --t: 1050px; --d: 867px; }
+  main > .ps { --h: 743px; --t: 922px; --d: 1031px; }
+  main > .hf { --h: 1400px; --t: 1169px; --d: 914px; }
+  main > .sc ~ .bt { --h: 870px; --t: 849px; --d: 422px; }
+  @media (min-width: 48rem) { main > :is(.sc, .ht, .sc ~ .sec, .ms, .ps, .hf) { contain-intrinsic-block-size: auto var(--t); } }
+  @media (min-width: 64rem) { main > :is(.sc, .ht, .sc ~ .sec, .ms, .ps, .hf) { contain-intrinsic-block-size: auto var(--d); } }
+</style>

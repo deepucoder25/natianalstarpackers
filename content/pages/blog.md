@@ -1,5 +1,5 @@
-title: Blog
-metaTitle: Articles and Tips | {{company}}
-metaDescription: Practical articles and tips from {{company}}, {{city}}.
+title: Moving Guides
+metaTitle: House Shifting Tips and Guides | {{company}}
+metaDescription: Practical guides on house shifting in India: checklists, moving charges, packing and the paperwork for changing cities.
 ---
-Articles and tips from our team.
+Short, practical reading for the weeks before a move.

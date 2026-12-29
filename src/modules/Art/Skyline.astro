@@ -1,0 +1,26 @@
+---
+// Outlines of places people know from across India, in one colour (currentColor). It repeats, so it can slide past for ever:
+// India Gate, Qutub Minar, a white marble tomb with four minarets, city towers, Charminar, a temple tower and a steel bridge.
+interface Props { moving?: boolean }
+const { moving = false } = Astro.props;
+---
+<div class:list={['sky-line', moving && 'sky-move']} aria-hidden="true">
+  {[0, 1].map(() => (
+    <svg viewBox="0 0 1700 300" fill="currentColor" fill-rule="evenodd">
+      <path d="M0 300V236h34v-26h30v50h30v40zM258 300v-74h28v-22h26v96z" opacity=".6" />
+      <path d="M112 300V168h136v132h-36v-66a32 32 0 0 0-64 0v66zM104 152h152v14H104zM122 134h116v16H122zM146 118h68v14h-68zM164 108h32v9h-32z" />
+      <path d="M336 300l9-204h26l9 204zM330 250h56v7h-56zM334 196h48v7h-48zM337 146h42v7h-42zM341 98h34v7h-34zM347 94q11-26 22 0zM357 60h2v14h-2z" />
+      <path d="M430 280h330v20H430zM520 280v-92h150v92h-52v-44q0-20-23-34-23 14-23 34v44zM595 86q-50 34-34 100h68q16-66-34-100zM594 62h2v26h-2zM540 188q-16-20 0-36 16 16 0 36zM650 188q-16-20 0-36 16 16 0 36zM446 280l3-138h12l3 138zM446 142q9-22 18 0zM726 280l3-138h12l3 138zM726 142q9-22 18 0zM440 196h30v5h-30zM720 196h30v5h-30z" />
+      <path d="M800 300V120h54v180zM864 300V74h22l22-22v248zM918 300V150h60v150zM988 300V104l28-20v216zM812 134h10v12h-10zM832 134h10v12h-10zM812 160h10v12h-10zM832 160h10v12h-10zM812 186h10v12h-10zM832 186h10v12h-10zM932 166h32v8h-32zM932 186h32v8h-32zM932 206h32v8h-32zM876 96h20v8h-20zM876 118h20v8h-20zM876 140h20v8h-20z" opacity=".72" />
+      <path d="M1066 300V186h130v114h-34v-46q0-20-31-32-31 12-31 32v46zM1060 172h142v12h-142zM1064 172V92h16v80zM1182 172V92h16v80zM1106 172v-60h12v60zM1144 172v-60h12v60zM1060 92q12-32 24 0zM1178 92q12-32 24 0zM1104 112q8-22 16 0zM1142 112q8-22 16 0zM1060 126h24v5h-24zM1178 126h24v5h-24z" />
+      <path d="M1244 300v-40h132v40h-50v-26h-32v26zM1254 258l6-28h100l6 28zM1264 228l6-28h80l6 28zM1274 198l6-28h60l6 28zM1284 168l5-26h42l5 26zM1290 140q20-32 40 0zM1308 104h4v20h-4z" />
+      <path d="M1420 252h280v12h-280zM1470 300V120h14v180zM1626 300V120h14v180zM1470 134h170v8h-170zM1420 250l54-126 8 4-52 122zM1700 250l-56-126-8 4 54 122zM1484 142l70 106 72-106-8-2-64 94-62-94zM1552 142h5v108h-5zM1518 142h4v108h-4zM1588 142h4v108h-4z" />
+    </svg>
+  ))}
+</div>
+<style is:global>
+  .sky-line { display: flex; width: max-content; }
+  .sky-line svg { display: block; flex: none; width: auto; height: var(--h, 13rem); }
+  .sky-move { animation: sky-move var(--t, 90s) linear infinite; }
+  @keyframes sky-move { to { transform: translateX(-50%); } }
+</style>

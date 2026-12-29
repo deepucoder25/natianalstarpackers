@@ -1,0 +1,77 @@
+---
+// The move in five steps: a ringed icon, a numbered tab and a pointed card, each in its own colour, joined by a line with arrows.
+// --c is the colour of shapes, --t a darker one for words. The long version is /how-it-works/.
+const steps = [
+  { c: '#6d2199', t: '#6d2199', title: 'Share the list', text: 'Send your items on WhatsApp, or show us the rooms on a video call.',
+    art: '<path d="M17 9h-4a3 3 0 0 0-3 3v29a3 3 0 0 0 3 3h22a3 3 0 0 0 3-3v-7M31 9h4a3 3 0 0 1 3 3v6"/><path d="M17 6h14v7H17zM15 20h4v4h-4zM15 28h4v4h-4zM15 36h4v3h-4zM23 22h8M23 30h4"/><path class="k" d="m28 37 1-5 12-13 4 4-12 12zM38 22l4 4"/>' },
+  { c: '#e0177a', t: '#c9106a', title: 'Read the quote', text: 'Packing, labour, transport and tax each have their own line.',
+    art: '<path d="M11 5h26v38l-4.300-3-4.300 3-4.400-3-4.300 3-4.400-3-4.300 3z"/><path d="M17 31h14M17 36h8"/><path class="k" d="M18 12h12M18 17h12M18 12h4q5 0 5 5t-5 4h-3l8 6"/>' },
+  { c: '#f07a10', t: '#b85200', title: 'Packing day', text: 'We pack room by room and mark every carton. You check the list and sign it.',
+    art: '<path d="M24 5 42 14v20L24 43 6 34V14zM6 14l18 9 18-9M24 23v20"/><path class="k" d="m15 9.500 18 9v7M11 31l5 2.500"/>' },
+  { c: '#1660b8', t: '#1255a5', title: 'On the road', text: 'You get the transport receipt and a number to call for updates.',
+    art: '<path d="M13 12h17v23H21M13 35h-1V28M30 19h8l6 8v8h-3M33 35h-3M36 23v5h8"/><circle cx="17" cy="36" r="4"/><circle cx="37" cy="36" r="4"/><path class="k" d="M4 16h13M7 21h10M2 26h12"/>' },
+  { c: '#5a9a2f', t: '#3f7a1c', title: 'At the new home', text: 'Count the cartons with us. Furniture goes in the room you choose.',
+    art: '<path d="M4 25 24 7l20 18M10 20v22h28V20M33 14V8h5v11"/><path class="k" d="m17 30 5 5 10-11"/>' },
+];
+---
+<section class="ms" aria-labelledby="ms-title">
+  <div class="wrap sec">
+    <h2 id="ms-title" class="h-sec">Five steps from the old door <em>to the new one</em></h2>
+    <ol>
+      {steps.map((s, i) => (
+        <li style={`--c:${s.c};--t:${s.t}`}>
+          <span class="ring" aria-hidden="true"><svg viewBox="0 0 48 48" set:html={s.art} /></span>
+          <span class="dots" aria-hidden="true"></span>
+          <div class="step">
+            <svg class="shape" viewBox="0 0 200 260" preserveAspectRatio="none" aria-hidden="true">
+              <defs><linearGradient id={`ms-g${i}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color={s.c} /><stop offset=".75" stop-color={s.c} stop-opacity=".3" /></linearGradient></defs>
+              <path d="M60 3 14 30Q3 37 3 50V200Q3 213 14 219L88 254Q100 260 112 254L186 219Q197 213 197 200V50Q197 37 186 30L140 3Z" fill="#fff" stroke={`url(#ms-g${i})`} stroke-width="1.8" vector-effect="non-scaling-stroke" />
+            </svg>
+            <span class="tab" aria-hidden="true"><svg viewBox="0 0 90 36" preserveAspectRatio="none"><path d="M9 0h72q11 0 6 10l-8 18q-4 8-12 8H23q-8 0-12-8L3 10Q-2 0 9 0z" /></svg><b>0{i + 1}</b></span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </div>
+          {i < steps.length - 1 && (
+            <span class="join" aria-hidden="true">
+              <svg viewBox="0 0 140 30" preserveAspectRatio="none">
+                <defs><linearGradient id={`ms-j${i}`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="140" y2="0"><stop offset=".45" stop-color={s.c} /><stop offset="1" stop-color={steps[i + 1]!.c} /></linearGradient></defs>
+                <path d="M0 27C14 8 40 8 70 13S122 12 140 27" fill="none" stroke={`url(#ms-j${i})`} stroke-width="2" vector-effect="non-scaling-stroke" />
+              </svg>
+              <i><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></i>
+            </span>
+          )}
+        </li>
+      ))}
+    </ol>
+    <a class="btn" href="/how-it-works/">Read the full process</a>
+  </div>
+</section>
+<style>
+  .ms { background: #f7f8fb; text-align: center; }
+  h2 { max-width: 48rem; margin-inline: auto; }
+  ol { --gap: .8rem; --n: 2; --ring: 5.2rem; --tab: 4.2rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.75rem var(--gap); margin-block: 2.25rem; }
+  li { position: relative; display: flex; flex-direction: column; align-items: center; width: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n)); }
+  .ring { position: relative; z-index: 2; display: grid; place-items: center; flex: none; width: var(--ring); height: var(--ring); border: 5px solid var(--c); border-radius: 50%; background: #fff; box-shadow: 0 8px 16px -6px rgb(10 28 64 / .35), inset 0 0 0 3px #fff, inset 0 2px 8px rgb(10 28 64 / .18); transition: scale .25s; }
+  .ring svg { width: 58%; fill: none; stroke: var(--color-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .ring :global(.k) { stroke: var(--c); stroke-width: 2.6; }
+  .dots { flex: none; height: 1.35rem; border-left: 3px dotted var(--c); }
+  .step { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; flex: 1; width: 100%; padding: 3.1rem .9rem 3.4rem; }
+  .shape { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 8px 10px rgb(10 28 64 / .16)); }
+  .tab { position: absolute; top: -.35rem; left: 50%; display: grid; place-items: center; width: var(--tab); height: 2.3rem; margin-left: calc(var(--tab) / -2); }
+  .tab svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--c); }
+  .tab b { position: relative; color: #fff; font-family: var(--font-head); font-size: 1.35rem; font-weight: 600; line-height: 1; }
+  h3 { color: var(--t); font-size: 1.12rem; }
+  h3::after { content: ''; display: block; width: 2rem; height: 2px; margin: .7rem auto .75rem; background: var(--c); }
+  p { font-size: .98rem; line-height: 1.45; }
+  /* The wavy line from this tab to the next one. It is left out after the last card of a row. */
+  .join { position: absolute; z-index: 2; left: calc(50% + var(--tab) / 2 - .3rem); top: calc(var(--ring) + .05rem); width: calc(100% + var(--gap) - var(--tab) + .6rem); height: 1.75rem; }
+  .join > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .join i { position: absolute; left: 50%; top: 43%; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; translate: -50% -50%; border: 2px solid var(--c); border-radius: 50%; background: #fff; }
+  .join i svg { width: 1.05rem; fill: none; stroke: var(--c); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  @media (hover: hover) { li:hover .ring { scale: 1.06; } }
+  @media (width < 44rem) { li:nth-child(2n) .join { display: none; } }
+  @media (width < 23rem) { ol { --tab: 3.6rem; } p { font-size: .9rem; } h3 { font-size: 1rem; } .step { padding-inline: .7rem; } .join i { width: 1.6rem; height: 1.6rem; } }
+  @media (44rem <= width < 64rem) { ol { --n: 3; --gap: 1.25rem; --ring: 6.2rem; --tab: 5.2rem; } li:nth-child(3n) .join { display: none; } }
+  @media (min-width: 64rem) { ol { --n: 5; --gap: 1rem; --ring: 6.6rem; --tab: 5.2rem; margin-block: 3rem 2.75rem; } }
+  @media (min-width: 78rem) { ol { --gap: 2rem; } h3 { font-size: 1.25rem; } p { font-size: 1.05rem; } .step { padding-inline: 1.15rem; } }
+  @media (prefers-reduced-motion: reduce) { .ring { transition: none; } }
+</style>

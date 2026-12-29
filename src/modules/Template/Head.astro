@@ -1,6 +1,8 @@
 ---
 import { site } from '../../config/site';
-import { assets } from '../../lib/assets';
+import { assets, type Variant } from '../../lib/assets';
+import bodyFont from '../../fonts/anek-latin-latin-wght-normal.woff2?url';
+import titleFont from '../../fonts/kanit-latin-700-italic.woff2?url';
 import { absolute, breadcrumbLd, type Crumb } from '../../lib/seo';
 
 interface Props {
@@ -11,8 +13,12 @@ interface Props {
   noindex?: boolean;
   image?: string;
   type?: 'website' | 'article';
+  /** The photo at the top of the page, fetched early because it is also lazy-loaded. */
+  preload?: Variant[];
+  /** How wide that photo is shown; the same value as on the photo itself. */
+  preloadSizes?: string;
 }
-const { title, description, crumbs = [], schema = [], noindex = false, image = assets.hero?.[1]?.src, type = 'website' } = Astro.props;
+const { title, description, crumbs = [], schema = [], noindex = false, image = assets.share?.src, type = 'website', preload, preloadSizes = '(min-width: 64rem) 34rem, 92vw' } = Astro.props;
 const canonical = absolute(Astro.url.pathname, Astro.site);
 const graph = [
   { '@type': 'WebPage', url: canonical, name: title, description },
@@ -36,7 +42,10 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
 <meta property="og:locale" content={site.locale} />
 {image && <meta property="og:image" content={absolute(image, Astro.site)} />}
 <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
-<meta name="theme-color" content="#243246" />
+<meta name="theme-color" content="#01318b" />
+<link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={titleFont} as="font" type="font/woff2" crossorigin />
+{preload && <link rel="preload" as="image" href={preload[0]!.src} imagesrcset={preload.map((v) => `${v.src} ${v.width}w`).join(', ')} imagesizes={preloadSizes} fetchpriority="high" />}
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
 <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

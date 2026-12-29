@@ -8,8 +8,8 @@ import { assets } from '../lib/assets';
 export const GET: APIRoute = async ({ site }) => {
   const services = await getServices();
   const urls: [string, string?][] = [
-    ['/'], ['/about-us/'], ['/contact-us/'],
-    ...(assets.hero || assets.gallery.length ? [['/gallery/'] as [string]] : []),
+    ['/'], ['/about-us/'], ['/contact-us/'], ['/branches/'],
+    ...(assets.gallery.length ? [['/gallery/'] as [string]] : []),
     ...(assets.videos.length || config.youtubeVideos.length ? [['/video-gallery/'] as [string]] : []),
     ...config.contentPages.map((p): [string] => [`/${p}/`]),
     ...(services.length ? [['/services/'] as [string]] : []),

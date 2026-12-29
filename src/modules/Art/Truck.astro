@@ -1,0 +1,34 @@
+---
+// The company truck, drawn from the side with the logo on its body. The wheels turn when it stands inside a .scene.
+import { assets } from '../../lib/assets';
+const logo = assets.logo?.[0];
+const wheels = [[92, 218], [166, 218], [530, 218]];
+---
+<svg class="truck" viewBox="0 0 640 256" aria-hidden="true">
+  <ellipse cx="322" cy="248" rx="306" ry="8" fill="#011b4e" opacity=".35" />
+  <g class="truck-body">
+    <path d="M20 196h596v18H20z" fill="#011b4e" />
+    <rect x="14" y="12" width="434" height="190" rx="12" fill="#fff" />
+    <path d="M14 162h434v28q0 12-12 12H26q-12 0-12-12z" fill="#01318b" />
+    <path d="M14 162C120 118 300 176 448 128v18C300 194 120 142 14 180z" fill="#ed0c0c" />
+    <path d="M14 24q0-12 12-12h410q12 0 12 12v6H14z" fill="#d9e4f8" />
+    {logo && <image href={logo.src} x="60" y="34" width="344" height={344 * logo.height / logo.width} />}
+    <path d="M456 204V74q0-14 14-14h66q18 0 28 16l32 54 22 11q12 6 12 20v43z" fill="#ed0c0c" />
+    <path d="M456 176h174v28H456z" fill="#c40707" />
+    <path d="M482 80h48q11 0 17 9l24 41H482z" fill="#d5e6ff" /><path d="M500 80h16l-22 50h-12v-8z" fill="#fff" opacity=".8" />
+    <path d="M476 74v124M582 132v66M476 142h106" stroke="#a80505" stroke-width="3" fill="none" />
+    <rect x="490" y="152" width="22" height="6" rx="3" fill="#fff" /><rect x="612" y="156" width="18" height="16" rx="4" fill="#fff3c4" />
+    <path d="M590 92v34" stroke="#011b4e" stroke-width="6" stroke-linecap="round" /><rect x="604" y="196" width="34" height="14" rx="5" fill="#011b4e" />
+  </g>
+  {wheels.map(([x, y]) => (
+    <g transform={`translate(${x} ${y})`}><circle r="32" fill="#0a1226" /><circle r="19" fill="#cfdbf2" />
+      <path class="wheel" d="M0-16l4 11.500h12L6.400 2.200l3.700 11.500L0 6.700-10.100 13.700-6.400 2.200-16-4.500h12z" fill="#ed0c0c" /></g>
+  ))}
+</svg>
+<style is:global>
+  .truck { display: block; width: 100%; overflow: visible; }
+  .scene .wheel { animation: wheel .7s linear infinite; }
+  .scene .truck-body { animation: truck-shake .45s ease-in-out infinite alternate; }
+  @keyframes wheel { to { transform: rotate(360deg); } }
+  @keyframes truck-shake { to { transform: translateY(-2.5px); } }
+</style>

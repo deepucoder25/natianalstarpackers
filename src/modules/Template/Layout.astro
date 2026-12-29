@@ -2,11 +2,13 @@
 import { ClientRouter } from 'astro:transitions';
 import '../../styles/global.css';
 import Head from './Head.astro';
+import TopBar from './TopBar.astro';
 import Header from './Header.astro';
 import Footer from './Footer.astro';
 import ActionDock from './ActionDock.astro';
 import QuoteModal from '../Contacts/QuoteModal.astro';
 import LiveDetails from './LiveDetails.astro';
+import type { Variant } from '../../lib/assets';
 import type { Crumb } from '../../lib/seo';
 
 interface Props {
@@ -17,6 +19,8 @@ interface Props {
   noindex?: boolean;
   image?: string;
   type?: 'website' | 'article';
+  preload?: Variant[];
+  preloadSizes?: string;
 }
 ---
 <!doctype html>
@@ -27,6 +31,8 @@ interface Props {
     <ClientRouter />
   </head>
   <body id="top">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">Skip to content</a>
+    <TopBar />
     <Header />
     <main id="main"><slot /></main>
     <Footer />

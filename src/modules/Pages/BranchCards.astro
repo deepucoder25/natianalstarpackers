@@ -1,0 +1,32 @@
+---
+// One card per office, like a parcel label. The offices are listed in app/Config/Site.php.
+import { site, mapLink } from '../../config/site';
+import Icon from '../Template/Icon.astro';
+const tel = (phone: string) => `+91${phone.replace(/\D/g, '').slice(-10)}`;
+---
+{site.branches.length > 0 && (
+  <section class="wrap bc" aria-labelledby="bc-title">
+    <h2 id="bc-title" class="h-sec">Our <em>offices</em></h2>
+    <ul>{site.branches.map((b) => (
+      <li>
+        <h3>{b.city}</h3>
+        <address>{b.address}</address>
+        <p>
+          {b.phone && <a href={`tel:${tel(b.phone)}`}><Icon name="phone" size={18} />{b.phone}</a>}
+          <a href={mapLink(b.address)} data-branch target="_blank" rel="noopener"><Icon name="pin" size={18} />Directions</a>
+        </p>
+      </li>
+    ))}</ul>
+  </section>
+)}
+<style>
+  .bc { padding-top: clamp(4rem, 8vw, 7rem); }
+  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1.5rem; margin-top: 2rem; }
+  li { display: flex; flex-direction: column; gap: .6rem; padding: 1.5rem; border: 2px solid var(--color-line); border-top: 10px solid var(--color-accent); border-radius: 1.5rem; background: #fff; box-shadow: 0 24px 40px -26px rgb(1 27 78 / .6); transition: translate .25s; }
+  li:hover { translate: 0 -6px; }
+  h3 { font-size: 1.9rem; font-weight: 700; font-style: italic; }
+  address { font-style: normal; }
+  p { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin-top: auto; padding-top: .6rem; }
+  a { display: flex; align-items: center; gap: .4rem; color: var(--color-brand-600); font-weight: 700; }
+  a:hover { color: var(--color-accent-600); }
+</style>

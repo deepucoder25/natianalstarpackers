@@ -1,17 +1,17 @@
-title: About Us
-metaTitle: About {{company}}, {{city}}
-metaDescription: {{company}} has been serving customers in {{city}} since {{year}}. Who we are, what we do and how to reach us.
+title: About National Star Packers and Movers
+metaTitle: About Us | {{company}}
+metaDescription: Who {{company}} is, how we plan a move, how we pack and what you can expect from us, for house and office shifting across India.
 ---
-{{company}} started in {{year}} in {{city}}. Tell your story here: who founded the business, why, and what you are proud of. Keep it true and specific; visitors trust details more than claims.
+We move homes, offices, cars and bikes for people all over India. Our line is "Move Easy, Live Happy", and we read it as two separate promises: the moving day should be manageable, and what you unpack should be in the condition you packed it.
 
-## Our team
+## We ask before we quote
 
-Who does the work? Mention experience, training or qualifications that matter to customers.
+A price given in thirty seconds on the phone is a guess. We ask about the floor, the lift, the parking and the big items first, because those are what change the bill later.
 
-## What we stand for
+## We write things down
 
-Two or three things you always do, such as clear prices, on-time delivery or after-sales support.
+The item list, the price, what is included and what is not. Both sides keep a copy, so nobody has to rely on memory on a busy day.
 
-## Where we work
+## We pack for the road ahead
 
-Describe the areas you serve and where your office is: {{address}}.
+A wardrobe going 5 km and the same wardrobe going 1,500 km need different packing. We choose the material for the route and tell you why.

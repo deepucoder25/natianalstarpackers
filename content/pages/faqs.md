@@ -1,31 +1,43 @@
-title: Frequently Asked Questions
-metaTitle: FAQs | {{company}}
-metaDescription: Answers to common questions about booking, prices, payment and support at {{company}}. Call {{phone}} for anything else.
+title: Questions About Shifting
+metaTitle: Packers and Movers FAQs | {{company}}
+metaDescription: Answers about booking, moving charges, packing, delivery time, insurance and claims when you shift your house or office anywhere in India.
 ---
-Answers to the questions we hear most often. Anything else? Call {{phone}}.
+Can't find yours? Call {{phone}} and ask.
 
 ## FAQ
 
-### How do I book?
+### What do you need from me to give a price?
 
-Call {{phone}}, message on WhatsApp or send the enquiry form. We reply the same working day.
+Both addresses with floor numbers, whether there is a lift, the date, and a list or video of the items. Mention heavy or delicate pieces such as a safe, piano, treadmill or marble table.
 
-### How are prices decided?
+### Why did two companies quote very different amounts?
 
-Write how you price your work here.
+Check what each one includes. A low quote may leave out packing material, labour at the delivery end, tax or tolls. Put both side by side, line by line.
 
-### Do I need to pay an advance?
+### Do I need to empty my cupboards and drawers?
 
-Write your payment terms here.
+Yes. A loaded cupboard is too heavy and its joints can crack. Drawers can stay in place once they are empty.
 
-### Which areas do you cover?
+### What should I do with the fridge and washing machine?
 
-We are based in {{city}}. List the areas you serve here.
+Switch off and defrost the fridge a day before. Drain the washing machine and fit the transit bolts if you still have them. After delivery, let the fridge stand for a few hours before you switch it on.
 
-### What if I am not happy with the work?
+### Can you move plants and pets?
 
-Write your complaint and correction process here.
+Pets should travel with you. Plants can go on short city moves, but most do not survive a long closed truck journey.
 
-### Can I cancel?
+### Do you open and refit furniture?
 
-Write your cancellation terms here.
+Beds, dining tables and similar items, yes. Modular kitchens, fitted wardrobes and wall units need a carpenter.
+
+### What happens if something is damaged?
+
+Write it on the delivery paper before the crew leaves, take photos and call us the same day. If you took transit insurance, the claim follows the terms of that policy.
+
+### When do I pay?
+
+The stages are written in your quote. Please don't pay anyone in cash without a receipt.
+
+### Can I cancel a booking?
+
+Yes. Any charge for cancelling depends on how close it is to the date and will be stated in your quote.

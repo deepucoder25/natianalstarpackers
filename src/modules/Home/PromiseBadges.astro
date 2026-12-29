@@ -1,0 +1,54 @@
+---
+// A strip of six shield badges under the first screen. Change the labels here.
+// Each label is two short lines, so it fits on the ribbon.
+const badges = [
+  { label: ['Safe &', 'secure'], icon: '<path d="M60 23 44 29v13c0 10 6.500 17 16 21 9.500-4 16-11 16-21V29Z" fill="#fff"/><path d="m52 43 6 6 11-12" fill="none" stroke="#01318b" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>' },
+  { label: ['On-time', 'delivery'], icon: '<circle cx="60" cy="43" r="18" fill="#fff"/><path d="M60 32v12l8 5" fill="none" stroke="#01318b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' },
+  { label: ['Professional', 'packing'], icon: '<path d="m60 24 19 8-19 8-19-8ZM41 36l17 7v20l-17-7ZM79 36l-17 7v20l17-7Z" fill="#fff"/><path d="m50 28 19 8v7" fill="none" stroke="#01318b" stroke-width="2.500"/>' },
+  { label: ['Customer', 'focused'], icon: '<g fill="#fff"><circle cx="60" cy="34" r="7.500"/><path d="M46 60c0-10 5-15 14-15s14 5 14 15Z"/><circle cx="42" cy="38" r="5.500"/><path d="M32 58c0-8 3-12 10-12 1.500 0 2.800.2 4 .7-2.600 3-3.700 6.500-3.800 11.300Z"/><circle cx="78" cy="38" r="5.500"/><path d="M88 58c0-8-3-12-10-12-1.500 0-2.800.2-4 .7 2.600 3 3.700 6.500 3.800 11.300Z"/></g>' },
+  { label: ['Eco-friendly', 'moving'], icon: '<path d="M58 62C42 60 37 46 40 30c13 2 20 11 18 32ZM62 62c0-17 5-28 19-31 2 16-4 28-19 31Z" fill="#fff"/><path d="M46 38c6 6 10 13 12 24M75 38c-6 6-10 13-13 24" fill="none" stroke="#01318b" stroke-width="2"/>' },
+  { label: ['24/7', 'support'], icon: '<path d="M42 46v-4a18 18 0 0 1 36 0v4M78 50c0 8-6 11-13 11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="37" y="41" width="10" height="15" rx="4" fill="#fff"/><rect x="73" y="41" width="10" height="15" rx="4" fill="#fff"/><circle cx="62" cy="61" r="4" fill="#fff"/>' },
+];
+const star = 'm0-5 1.500 3.200 3.500.4-2.600 2.400.7 3.500L0 2.800l-3.100 1.700.7-3.500L-5-1.400l3.500-.4Z';
+---
+<section class="pb" aria-labelledby="pb-title">
+  <div class="wrap pb-in">
+    <div class="pb-text">
+      <p class="pb-top">Our promise</p>
+      <h2 id="pb-title">Safety. Service. <em>Satisfaction.</em></h2>
+      <p>Six things we hold ourselves to on every move.</p>
+    </div>
+    <ul>
+      {badges.map((b) => (
+        <li>
+          <svg viewBox="0 0 120 162" aria-hidden="true">
+            <path d="M60 3 109 20V96c0 30-20 50-49 63C31 146 11 126 11 96V20Z" fill="#fff" stroke="#01318b" stroke-width="3" stroke-linejoin="round" />
+            <path d="M60 10 102 25V96c0 26-17 43-42 55C35 139 18 122 18 96V25Z" fill="#01318b" />
+            <Fragment set:html={b.icon} />
+            {[-24, -12, 0, 12, 24].map((x) => <path d={star} transform={`translate(${60 + x} ${131 - Math.abs(x) / 4}) scale(${x === 0 ? 1.15 : .95})`} fill="#fff" />)}
+          </svg>
+          <p><span>{b.label[0]} <br />{b.label[1]}</span></p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .pb { padding-block: 2rem; border-block: 1px solid var(--color-line); background: radial-gradient(circle, #cfddf6 1.500px, transparent 1.800px) 0 0 / 13px 13px, var(--color-brand-50); }
+  .pb-in { display: grid; gap: 1.75rem; }
+  .pb-text { position: relative; }
+  .pb-top { display: flex; align-items: center; gap: .6rem; color: var(--color-brand-600); font-size: .95rem; font-weight: 700; } .pb-top::after { content: ''; width: 2rem; height: 3px; background: var(--color-accent); }
+  h2 { margin-block: .3rem .5rem; font-size: clamp(1.7rem, 1.3rem + 1.2vw, 2.2rem); line-height: 1.12; } h2 em { color: var(--color-accent); font-style: normal; }
+  ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem .5rem; }
+  li { container-type: inline-size; position: relative; display: grid; justify-items: center; transition: translate .25s; } li:hover { translate: 0 -5px; }
+  svg { width: min(82cqi, 8.250rem); height: auto; }
+  /* The ribbon: a flat front with two folded ends behind it. */
+  li p { position: absolute; top: 42.500%; display: grid; place-items: center; width: min(96cqi, 9.750rem); min-height: min(30cqi, 2.900rem); filter: drop-shadow(0 4px 5px rgb(1 27 78 / .28)); }
+  li p::before { content: ''; position: absolute; inset: 12% 0 -12%; background: #9c0505; clip-path: polygon(0 0, 100% 0, 95% 50%, 100% 100%, 0 100%, 5% 50%); }
+  li span { position: relative; display: grid; place-content: center; width: 86%; height: 100%; min-height: inherit; background: linear-gradient(#e60b0b, #cf0808); color: #fff; font-size: clamp(.68rem, 10.500cqi, .92rem); font-weight: 800; line-height: 1.12; text-align: center; text-transform: uppercase; }
+  li br { display: block; }
+  @media (max-width: 22.99rem) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 48rem) { ul { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  @media (min-width: 75rem) { .pb-in { grid-template-columns: 17.500rem minmax(0, 1fr); align-items: center; gap: 2rem; } .pb-text { padding-right: 1.5rem; border-right: 1px solid #b9cdf0; } }
+  @media (prefers-reduced-motion: reduce) { li { transition: none; } }
+</style>

@@ -1,20 +1,41 @@
 ---
 import Layout from '../../modules/Template/Layout.astro';
 import PageHero from '../../modules/Template/PageHero.astro';
-import ServiceList from '../../modules/Services/ServiceList.astro';
-import Cta from '../../modules/Contacts/Cta.astro';
+import ServiceVisual from '../../modules/Services/ServiceVisual.astro';
+import Thing from '../../modules/Art/Thing.astro';
 import { need, getServices, type PageContent } from '../../lib/api';
-import { fillPage } from '../../lib/seo';
+import { fillPage, absolute } from '../../lib/seo';
 
 const page = fillPage(await need<PageContent>('/pages/services'));
 const services = await getServices();
 const crumbs = [{ name: 'Home', href: '/' }, { name: 'Services', href: '/services/' }];
+const schema = [{ '@type': 'ItemList', itemListElement: services.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: absolute(`/services/${s.slug}/`, Astro.site) })) }];
 ---
-<Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} noindex={services.length === 0}>
+<Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={schema} noindex={services.length === 0}>
   <PageHero title={page.title} crumbs={crumbs} intro={page.intro} />
-  <div class="wrap mt-8">
-    <ServiceList />
-    {services.length === 0 && <p>Service details are being confirmed. Please <a class="text-brand-600 underline" href="/contact-us/">send an enquiry</a>.</p>}
-  </div>
-  <Cta />
+  <ul class="wrap sv">
+    {services.map((s) => (
+      <li><a href={`/services/${s.slug}/`}>
+        <span class="sv-pic"><ServiceVisual slug={s.slug} name={s.name} sizes="(min-width: 60rem) 40rem, 92vw" /></span>
+        <span class="sv-text"><Thing name={s.slug} size={72} /><h2>{s.name}</h2><span>{s.summary}</span></span>
+      </a></li>
+    ))}
+  </ul>
+  {services.length === 0 && <p class="wrap mt-8">Service details are being confirmed. Please <a class="link" href="/contact-us/">send an enquiry</a>.</p>}
 </Layout>
+<style>
+  /* Wide panels, picture and words changing sides, each in its own colour. */
+  .sv { display: grid; gap: 1.5rem; padding-block: 3rem clamp(4rem, 8vw, 7rem); }
+  a { display: grid; height: 100%; overflow: hidden; border-radius: 2rem; background: var(--bg); color: var(--fg, #fff); transition: translate .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s; }
+  li:nth-child(4n+1) { --bg: #01318b; } li:nth-child(4n+2) { --bg: #d5e6ff; --fg: #0a1c40; } li:nth-child(4n+3) { --bg: #c40707; } li:nth-child(4n) { --bg: #011b4e; }
+  .sv-pic { overflow: hidden; height: 13rem; }
+  .sv-pic :global(:is(img, svg)) { width: 100%; height: 100%; object-fit: cover; transition: scale .8s cubic-bezier(.2, .8, .2, 1); }
+  .sv-text { display: grid; align-content: center; justify-items: start; gap: .5rem; padding: 1.5rem; }
+  .sv-text > :global(.thing) { padding: .6rem; border-radius: 1.1rem; background: #fff; }
+  h2 { color: inherit; font-size: clamp(1.8rem, 1.4rem + 1.7vw, 3rem); font-weight: 700; font-style: italic; }
+  .sv-text > span { max-width: 26rem; font-size: 1.2rem; line-height: 1.4; }
+  a:hover { translate: 0 -5px; box-shadow: 0 30px 50px -28px rgb(1 27 78 / .8); } a:hover .sv-pic :global(:is(img, svg)) { scale: 1.06; }
+  @media (44rem <= width < 60rem) { a { grid-template-columns: 1fr 1.1fr; } .sv-pic { height: auto; min-height: 17rem; position: relative; } .sv-pic :global(:is(img, svg)) { position: absolute; inset: 0; } }
+  @media (min-width: 60rem) { .sv { grid-template-columns: repeat(2, 1fr); } .sv-pic { height: 19rem; } li:nth-child(4n+1), li:nth-child(4n) { grid-column: 1 / -1; }
+    :is(li:nth-child(4n+1), li:nth-child(4n)) a { grid-template-columns: 1.35fr 1fr; } :is(li:nth-child(4n+1), li:nth-child(4n)) .sv-pic { height: 25rem; } li:nth-child(4n) .sv-pic { order: 2; } .sv-text { padding: 2rem 2.5rem; } }
+</style>

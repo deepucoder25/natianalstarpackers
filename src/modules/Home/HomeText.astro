@@ -1,0 +1,22 @@
+---
+// A plain text section on the home page. The words are in content/pages/home.md, one "## Heading" for each section.
+import type { PageContent } from '../../lib/api';
+interface Props { section?: PageContent['sections'][number] }
+const { section } = Astro.props;
+---
+{section && (
+  <section class="sec ht">
+    <div class="wrap">
+      <h2 class="h-sec">{section.heading}</h2>
+      <div class="prose" set:html={section.html} />
+    </div>
+  </section>
+)}
+<style>
+  /* One column, as wide as the other sections. */
+  .ht { background: #fff; }
+  h2 { font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.9rem); }
+  .prose { margin-top: 1.5rem; font-size: 1.1rem; }
+  .prose :global(p) { max-width: none; }
+  .prose :global(h3) { font-size: 1.35rem; }
+</style>

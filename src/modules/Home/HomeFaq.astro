@@ -1,0 +1,52 @@
+---
+// The questions of content/pages/home.md as white cards that open one at a time, with a blue contact card beside them.
+import type { PageContent } from '../../lib/api';
+import { site, whatsappLink } from '../../config/site';
+import Icon from '../Template/Icon.astro';
+interface Props { faqs: PageContent['faqs'] }
+const { faqs } = Astro.props;
+---
+{faqs.length > 0 && (
+  <section class="hf" aria-labelledby="hf-title">
+    <div class="wrap sec">
+      <h2 id="hf-title" class="h-sec">Ask before <em>you book</em></h2>
+      <div class="hf-in">
+        <div class="hf-list">
+          {faqs.map((f, i) => <details name="home-faq" open={i === 0}><summary><span>{f.question}</span><i aria-hidden="true"></i></summary><div class="hf-a" set:html={f.html} /></details>)}
+        </div>
+        <aside class="on-blue">
+          <div class="hf-top"><span class="hf-mark"><Icon name="help" size={28} /></span><h3>Have more FAQs?</h3></div>
+          <p>Call us or send a message. Keep both addresses and the moving date ready if you have them.</p>
+          {site.phone && <a class="btn btn-accent" href={`tel:${site.phoneIntl}`}><Icon name="phone" />{site.phone}</a>}
+          {site.whatsapp && <a class="btn btn-white" href={whatsappLink()} target="_blank" rel="noopener"><Icon name="whatsapp" />WhatsApp</a>}
+          <a class="hf-all" href="/faqs/">See all FAQs</a>
+        </aside>
+      </div>
+    </div>
+  </section>
+)}
+<style>
+  .hf { background: var(--color-brand-50); }
+  h2 { text-align: center; }
+  .hf-in { display: grid; gap: 1.5rem; margin-top: 2.25rem; } .hf-in > * { min-width: 0; }
+  .hf-list { display: grid; gap: .8rem; align-content: start; }
+  details { overflow: hidden; border: 1px solid var(--color-line); border-radius: 1rem; background: #fff; transition: border-color .2s, box-shadow .2s; }
+  details[open] { border-color: var(--color-brand-600); box-shadow: 0 16px 30px -22px rgb(1 27 78 / .7); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.1rem 1rem 1.35rem; color: var(--color-ink); font-size: 1.18rem; font-weight: 650; line-height: 1.3; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; } summary:hover, details[open] summary { color: var(--color-brand-600); }
+  summary:focus-visible { outline-offset: -4px; border-radius: 1rem; }
+  /* A plus in a circle; it becomes a minus on red. */
+  i { position: relative; flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--color-brand-50); color: var(--color-brand-600); transition: background-color .2s, color .2s; }
+  i::before, i::after { content: ''; position: absolute; left: 50%; top: 50%; width: .95rem; height: 3px; margin: -1.5px 0 0 -.475rem; border-radius: 2px; background: currentColor; transition: rotate .3s; } i::after { rotate: 90deg; }
+  details[open] i { background: var(--color-accent); color: #fff; } details[open] i::after { rotate: 0deg; }
+  .hf-a { padding: 0 1.35rem 1.25rem; }
+  details::details-content { block-size: 0; overflow: clip; transition: block-size .3s ease, content-visibility .3s allow-discrete; } details[open]::details-content { block-size: auto; }
+  aside { align-self: start; display: grid; gap: .8rem; padding: 1.75rem; border-radius: 1.25rem; background: var(--color-brand-600); color: #e3ebfb; }
+  .hf-top { display: flex; align-items: center; gap: .8rem; }
+  .hf-mark { display: grid; place-items: center; flex: none; width: 3.1rem; height: 3.1rem; border-radius: 50%; background: #fff; color: var(--color-accent); }
+  h3 { color: #fff; font-size: 1.55rem; white-space: nowrap; } aside p { margin-bottom: .4rem; }
+  .hf-all { justify-self: center; margin-top: .3rem; color: #fff; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+  @media (width < 22rem) { aside { padding: 1.4rem; } h3 { font-size: 1.4rem; } }
+  @media (min-width: 60rem) { .hf-in { grid-template-columns: 1fr 22rem; gap: 2rem; margin-top: 2.75rem; } aside { position: sticky; top: 6.5rem; padding: 2rem; } }
+  @media (prefers-reduced-motion: reduce) { details::details-content, i::after { transition: none; } }
+</style>

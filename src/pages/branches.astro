@@ -1,0 +1,20 @@
+---
+// Branches: office cards from app/Config/Site.php ('branches'), then the cities as four road signs.
+// While no office is saved there, only the cities are shown.
+import Layout from '../modules/Template/Layout.astro';
+import PageHero from '../modules/Template/PageHero.astro';
+import BranchCards from '../modules/Pages/BranchCards.astro';
+import CitySigns from '../modules/Pages/CitySigns.astro';
+import { need, type PageContent } from '../lib/api';
+import { fillPage } from '../lib/seo';
+import { photo } from '../lib/assets';
+
+const page = fillPage(await need<PageContent>('/pages/branches'));
+const crumbs = [{ name: 'Home', href: '/' }, { name: page.title, href: '/branches/' }];
+const pic = photo('movers-loading-wrapped-sofa-into-truck');
+---
+<Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} preload={pic?.variants}>
+  <PageHero title={page.title} crumbs={crumbs} intro={page.intro} photo={pic} />
+  <BranchCards />
+  <CitySigns />
+</Layout>

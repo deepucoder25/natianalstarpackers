@@ -62,6 +62,16 @@ if (! $isApi && ($method === 'GET' || $method === 'HEAD')) {
         header('Cache-Control: ' . (str_starts_with($path, '/_astro/') || str_starts_with($path, '/api/')
             ? 'public, max-age=31536000, immutable'
             : (str_starts_with($type, 'text/html') ? 'public, max-age=0, must-revalidate' : 'public, max-age=86400')));
+        // Text is sent compressed, about a fifth of the size. Photos and fonts are compressed already.
+        if (preg_match('/\.(html|css|js|json|txt|xml|svg)$/i', $file) && function_exists('gzencode')) {
+            header('Vary: Accept-Encoding');
+            if (preg_match('/\bgzip\b(?!\s*;\s*q=0(\.0*)?\s*(,|$))/i', $_SERVER['HTTP_ACCEPT_ENCODING'] ?? '')) {
+                $body = gzencode((string) file_get_contents($file), 6);
+                header('Content-Encoding: gzip');
+                header('Content-Length: ' . strlen($body));
+                exit($method === 'GET' ? $body : '');
+            }
+        }
         header('Content-Length: ' . filesize($file));
         if ($method === 'GET') {
             readfile($file);

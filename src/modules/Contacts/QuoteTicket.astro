@@ -1,0 +1,98 @@
+---
+// The large quote form of the home page, drawn like a transport ticket: a blue stub, a torn line and the fields.
+// It is sent by the <booking-form> script in BookingForm.astro, which every page has through QuoteModal.
+import { site, whatsappLink } from '../../config/site';
+import { getServices } from '../../lib/api';
+import Icon from '../Template/Icon.astro';
+import Thing from '../Art/Thing.astro';
+const services = await getServices();
+---
+<booking-form class="qt">
+  <div class="qt-stub on-blue">
+    <h2>Where are you shifting?</h2>
+    <ul>
+      <li>Written quote before you book</li>
+      <li>Packing, labour, transport and tax shown separately</li>
+    </ul>
+    {site.phone && <a href={`tel:${site.phoneIntl}`}><Icon name="phone" size={22} /><span><small>Or call us</small>{site.phone}</span></a>}
+  </div>
+  <form method="post">
+    <input type="hidden" name="source" value="home" />
+    <p class="absolute -left-[9999px]" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label></p>
+    <noscript><p class="wide font-semibold">This form needs JavaScript. Please call {site.phone}.</p></noscript>
+    <fieldset class="qt-services wide">
+      <legend class="label">What do you need?</legend>
+      <div>{services.map((s, i) => <label><input type="radio" name="serviceType" value={s.name} checked={i === 0} /><Thing name={s.slug} size={38} /><span>{s.name}</span></label>)}</div>
+    </fieldset>
+    <div class="qt-route">
+      <div class="fl"><input class="field" id="qt-from" name="from" maxlength="80" placeholder="City or area" /><label for="qt-from">Moving from</label></div>
+      <button type="button" data-swap aria-label="Swap the two places"><Icon name="swap" size={20} /></button>
+      <div class="fl"><input class="field" id="qt-to" name="to" maxlength="80" placeholder="City or area" /><label for="qt-to">Moving to</label></div>
+    </div>
+    <div class="fl"><input class="field" id="qt-name" name="name" required minlength="2" maxlength="80" autocomplete="name" placeholder="Full name" /><label for="qt-name">Your name *</label></div>
+    <div class="fl"><input class="field" id="qt-phone" name="phone" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel" placeholder="10-digit number" /><label for="qt-phone">Mobile number *</label></div>
+    <button type="submit" class="btn btn-accent">Get my quote<Icon name="arrow" size={20} /></button>
+    <p class="qt-status wide" role="status" aria-live="polite" data-status></p>
+    <p class="qt-note wide"><span>Used only to reply to you. See our <a class="underline" href="/privacy-policy/">privacy policy</a>.</span>
+      {site.whatsapp && <a class="qt-wa" href={whatsappLink()} target="_blank" rel="noopener"><Icon name="whatsapp" size={18} />Send the list on WhatsApp</a>}</p>
+  </form>
+</booking-form>
+
+<style is:global>
+  .qt { --notch: 1rem; --fl: 1.08rem; position: relative; display: grid; filter: drop-shadow(0 12px 13px rgb(1 27 78 / .32)); color: var(--color-ink-700); }
+  .qt-stub { display: grid; align-content: center; gap: 1rem; padding: 1.5rem; border-radius: 1.6rem 1.6rem 0 0; background: linear-gradient(160deg, #2b62cc, var(--color-brand-600)); color: #fff; }
+  .qt-stub h2 { color: #fff; font-size: clamp(1.9rem, 1.5rem + 1.2vw, 2.5rem); font-weight: 700; font-style: italic; line-height: 1.02; }
+  .qt-stub li { position: relative; padding-left: 1.6rem; line-height: 1.3; } .qt-stub li + li { margin-top: .5rem; }
+  .qt-stub li::before { content: '★'; position: absolute; left: 0; color: #ff9d9d; }
+  .qt-stub a { display: flex; align-items: center; gap: .7rem; font-size: 1.25rem; font-weight: 750; line-height: 1.15; white-space: nowrap; } .qt-stub a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .qt-stub a svg { box-sizing: content-box; padding: .6rem; border-radius: 50%; background: var(--color-accent); } .qt-stub small { display: block; font-size: .9rem; font-weight: 500; }
+  .qt form { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem .6rem; padding: 1.6rem 1.25rem 1.25rem; border-bottom: 8px solid var(--color-accent); border-radius: 0 0 1.6rem 1.6rem; background: #fff; }
+.qt form > * { grid-column: 1 / -1; min-width: 0; } .qt form > .fl { grid-column: auto; }
+  /* The torn line between stub and form, with a half-round notch at each end. */
+  .qt form::before { content: ''; position: absolute; inset: 0 calc(var(--notch) + .3rem) auto; border-top: 3px dashed #9fb6e4; }
+  .qt-stub, .qt form { --cut: transparent var(--notch), #000 calc(var(--notch) + .5px); mask: radial-gradient(circle at var(--a), var(--cut)), radial-gradient(circle at var(--b), var(--cut)); mask-composite: intersect; }
+  .qt-stub { --a: 0 100%; --b: 100% 100%; } .qt form { --a: 0 0; --b: 100% 0; }
+  .qt .label { margin-bottom: .3rem; font-size: 1rem; } .qt .field { min-height: 3.35rem; background-color: #f7faff; font-size: 1.1rem; } .qt .field:focus { border-color: var(--color-brand-600); background-color: #fff; }
+  .qt-services > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+  .qt-services label { position: relative; display: grid; justify-items: center; align-content: start; gap: .3rem; padding: .6rem .2rem .5rem; border: 2px solid var(--color-line); border-radius: 1rem; color: var(--color-ink); font-size: .86rem; font-weight: 600; line-height: 1.12; text-align: center; cursor: pointer; transition: border-color .2s, background-color .2s, translate .2s; }
+  .qt-services input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .qt-services label:hover { translate: 0 -2px; border-color: var(--color-brand-500); }
+  .qt-services label:has(:checked) { border-color: var(--color-accent); background: #fff0f0; color: var(--color-accent-600); }
+  .qt-services label:has(:focus-visible) { outline: 3px solid var(--color-brand-500); outline-offset: 2px; }
+  .qt-route { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .qt-route > :last-child .field { padding-left: 1.7rem; } .qt-route > :last-child label { left: calc(1.7rem + 2px); }
+  .qt-route button { position: absolute; z-index: 1; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border: 3px solid #fff; border-radius: 50%; background: var(--color-brand-600); color: #fff; cursor: pointer; transition: rotate .3s, background-color .2s; }
+  .qt-route button:hover { rotate: 180deg; background: var(--color-accent); }
+  .qt form > .btn { align-self: stretch; min-height: 3.35rem; padding-inline: .75rem; font-size: 1.25rem; white-space: nowrap; }
+  .qt-status { font-size: 1.1rem; font-weight: 650; } .qt-status:empty { display: none; }
+  .qt-note { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; color: var(--color-ink-500); font-size: 1rem; } .qt-wa { display: flex; align-items: center; gap: .4rem; color: var(--color-brand-600); font-weight: 700; } .qt-wa:hover { color: var(--color-accent-600); }
+  @media (width < 40rem) { .qt-stub ul { display: none; } }
+  /* On phones and tablets the stub lies on the blue of the picture, so it is darker. */
+  @media (width < 64rem) { .qt-stub { background: linear-gradient(160deg, #0a2a6b, var(--color-navy)); } }
+  @media (min-width: 48rem) {
+    .qt form { grid-template-columns: repeat(3, 1fr); padding-inline: 1.75rem; }
+    .qt form > :not(.wide, .qt-route) { grid-column: auto; } .qt form > .qt-route { grid-column: 1 / -1; gap: .9rem; }
+    .qt-services > div { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    .qt-wa { margin-left: auto; }
+  }
+  @media (min-width: 64rem) {
+    .qt { grid-template-columns: clamp(14rem, 20vw, 17.5rem) 1fr; }
+    .qt-stub { padding: 2rem 1.75rem; border-radius: 1.6rem 0 0 1.6rem; border-bottom: 8px solid var(--color-accent); }
+    /* The places, name, number and button stand in one row. */
+    .qt form { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; align-content: center; column-gap: .75rem; border-radius: 0 1.6rem 1.6rem 0; }
+    .qt form > .qt-route { grid-column: span 2; gap: .75rem; } .qt form > .btn { padding-inline: 1.1rem; }
+    .qt form::before { inset: calc(var(--notch) + .3rem) auto var(--notch) 0; border-top: 0; border-left: 3px dashed #9fb6e4; }
+    .qt-stub { --a: 100% 0; --b: 100% 100%; } .qt form { --a: 0 0; --b: 0 100%; }
+  }
+  @media (width < 78rem) { .qt-services label { padding-inline: 0; font-size: .77rem; } }
+  @media (64rem <= width < 78rem) { .qt-stub { padding-inline: 1.25rem; } .qt-stub a { gap: .5rem; font-size: 1.05rem; } .qt-stub a svg { padding: .45rem; } .qt form { padding-inline: 1.35rem 1.1rem; column-gap: .5rem; } .qt form > .btn { padding-inline: .7rem; font-size: 1.05rem; } .qt form > .btn svg { display: none; } .qt { --fl: .98rem; } }
+  /* A slightly lower form on computers with a low screen. */
+  @media (min-width: 64rem) and (height < 60rem) {
+    .qt-stub { gap: .85rem; padding-block: 1.25rem; } .qt-stub h2 { font-size: clamp(1.7rem, 2.4vw, 2.2rem); } .qt-stub li { line-height: 1.25; }
+    .qt form { row-gap: .9rem; padding-block: 1.15rem .8rem; }
+    .qt .label { margin-bottom: .2rem; line-height: 1.35; } .qt .field, .qt form > .btn { min-height: 3rem; }
+    .qt-services label { padding-block: .45rem .4rem; } .qt-services .thing { width: 2.2rem; height: 2.2rem; }
+  }
+  @media (width < 26rem) { .qt { --fl: 1rem; } .qt .fl:not(:last-child) .field { padding-inline: .6rem; } .qt .fl:not(:last-child) label { left: calc(.6rem + 2px); } .qt-route button { width: 2.3rem; height: 2.3rem; } .qt-services > div { gap: .35rem; } .qt-services label { font-size: .7rem; } }
+  @media (width < 23rem) { .qt { --fl: .88rem; --fs: .84; } .qt-services > div { grid-template-columns: 1fr 1fr; } .qt-services label { font-size: .9rem; } }
+</style>

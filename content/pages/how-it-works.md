@@ -1,35 +1,43 @@
-title: How It Works
-metaTitle: How It Works, from Enquiry to Delivery | {{company}}
-metaDescription: The steps of working with {{company}}: enquiry, proposal, booking, the work itself and after-sales support.
+title: How Your Move Works
+metaTitle: House Shifting Process, Step by Step | {{company}}
+metaDescription: From the first call to the last carton: enquiry, item survey, written quote, packing, loading, transport and delivery with {{company}}.
 ---
-It is easier when you know what comes next. These are the steps in order. Headings that start with a number become a timeline on this page.
+Seven steps, in the order they happen. Knowing what comes next makes the day calmer.
 
-## 1. Enquiry
+## 1. You tell us about the move
 
-You call {{phone}}, message on WhatsApp, or fill in the form on this site. Tell us what you need and when. Everything sent through the website appears in our admin panel as a new enquiry.
+Call {{phone}}, message on WhatsApp or fill in the form. We need both locations, the date and a rough idea of the size of the home or office.
 
-## 2. Understanding the job
+## 2. We see what has to move
 
-We ask a few questions, and may ask for photos or documents, so the proposal is accurate.
+A short video call is enough for most homes. Walk through each room and open the cupboards and the balcony too. For large homes and offices a visit works better.
 
-## 3. Proposal
+## 3. You get a written quote
 
-We send a written proposal: what is included, what is not, the price and the payment terms.
+It lists packing, labour, transport and tax, along with anything that is not included. Compare it, ask questions, ask for changes.
 
-## 4. Booking
+## 4. We fix the date
 
-When you accept, we agree a start date and confirm it in writing.
+Once you accept, we confirm the date, the truck size and the reporting time in writing. Tell your society or building office on both sides.
 
-## 5. The work
+## 5. Packing day
 
-Our team does the work and keeps you informed at each stage.
+Items are wrapped and packed room by room, and each carton is marked. You check the item list and sign it with the count.
 
-## 6. Handover and support
+## 6. Loading and transport
 
-We check the finished work with you. If anything needs attention afterwards, call us.
+Heavy items go in first and the load is tied down. You get a copy of the transport receipt before the truck leaves.
+
+## 7. Delivery
+
+Count the cartons against the list as they come in. Furniture goes to the room you choose. If something is damaged or missing, write it on the delivery paper then and there and call us.
 
 ## FAQ
 
-### Can I change the plan after booking?
+### Can I change the date after booking?
 
-Yes. Tell us as early as possible; changes may affect the price or the date.
+Tell us as early as you can. A change made a few days ahead is usually easier to manage than one made on the previous evening, when the truck is already arranged.
+
+### What if I add more items on the day?
+
+A few cartons are rarely a problem. A cupboard or a second bed can change the truck size, so mention it before the truck is sent.

@@ -35,6 +35,7 @@ export function breadcrumbLd(crumbs: Crumb[], base: URL | undefined) {
 }
 
 export function businessLd(base: URL | undefined) {
+  const links = site.social.map((s) => s.url).filter((url) => url !== '#');
   return {
     '@type': site.schemaType,
     '@id': absolute('/#business', base),
@@ -43,17 +44,22 @@ export function businessLd(base: URL | undefined) {
     telephone: site.phoneIntl,
     ...(site.priceRange ? { priceRange: site.priceRange } : {}),
     ...(assets.logo ? { logo: absolute(assets.logo[0]!.src, base) } : {}),
-    ...(assets.hero ? { image: absolute(assets.hero[1]!.src, base) } : {}),
+    ...(assets.share ? { image: absolute(assets.share.src, base) } : {}),
+    description: site.tagline,
+    slogan: 'Move Easy, Live Happy',
+    areaServed: { '@type': 'Country', name: 'India' },
+    ...(links.length ? { sameAs: links } : {}),
     ...(site.email ? { email: site.email } : {}),
     ...(site.established ? { foundingDate: String(site.established) } : {}),
-    address: {
+    // Left out until the office address is filled in (app/Config/Site.php).
+    ...(site.address.street ? { address: {
       '@type': 'PostalAddress',
       streetAddress: site.address.street,
       addressLocality: site.address.locality,
       addressRegion: site.address.region,
       postalCode: site.address.postalCode,
       addressCountry: site.address.country,
-    },
+    } } : {}),
   };
 }
 

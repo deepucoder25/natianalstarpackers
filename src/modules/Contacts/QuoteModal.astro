@@ -1,22 +1,34 @@
 ---
-// The quote form in a dialog. Any link marked data-quote opens it; without JavaScript the link still works.
+// The quote form in a dialog that looks like a taped carton with a shipping label on it; the form is the label. Any link marked data-quote opens it; without JavaScript the link still works.
 import BookingForm from './BookingForm.astro';
 
 const path = Astro.url.pathname;
 const source = path === '/' ? 'home'
   : path.startsWith('/services/') ? 'service'
   : 'contact';
+// On a service page that service is chosen already.
+const chosen = path.match(/^\/services\/([^/]+)/)?.[1] ?? '';
 ---
-<dialog id="quote-modal" class="quote-modal" aria-label="Send an enquiry">
+<dialog id="quote-modal" class="quote-modal" aria-label="Get a moving quote">
   <button type="button" class="close" data-close aria-label="Close">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
   </button>
-  <BookingForm source={source} uid="modal" heading="Send an enquiry" compact />
+  <div class="qm-top">
+    <h2>Get a moving quote</h2>
+    <svg viewBox="0 0 112 48" width="112" height="48" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 44h44M16 36V18H8L19 5l11 13h-7v18zM36 36V18h-5" fill="none" /><path d="M33 13 38 5l11 13h-7v18h-6" />
+      <path d="M74 5h22q3 20-11 21Q71 25 74 5zM85 26v16M75 43h20M87 6l-4 7 5 3-3 6" />
+    </svg>
+  </div>
+  <div class="qm-label">
+    <p class="qm-list" data-list-note hidden></p>
+    <BookingForm source={source} uid="modal" heading="" chips={chosen} />
+  </div>
 </dialog>
 
 <style is:global>
   .quote-modal {
-    width: min(100%, 30rem);
+    width: min(100% - 2rem, 45rem);
     max-width: 100%;
     max-height: 92dvh;
     margin: auto;
@@ -24,14 +36,21 @@ const source = path === '/' ? 'home'
     overflow-y: auto;
     overscroll-behavior: contain;
     border: 0;
-    border-top: 4px solid #2a66a8;
-    border-radius: 0.75rem;
-    background: #fff;
+    border-radius: .9rem;
+    /* Cardboard: the paper tape, then fine ribs. */
+    background: linear-gradient(90deg, transparent 57%, #f0d5aa 57% 68%, transparent 68%), repeating-linear-gradient(90deg, #d9a566 0 5px, #d5a060 5px 10px);
     color: inherit;
   }
-  .quote-modal::backdrop { background: rgb(18 38 63 / 0.65); }
+  .quote-modal::backdrop { background: rgb(1 27 78 / .75); }
   .quote-modal[open] { animation: quote-in 0.25s ease-out; }
-  .quote-modal booking-form h2 { padding-right: 2.5rem; }
+  .qm-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem 4.25rem .8rem 1.5rem; color: var(--color-navy); }
+  .qm-top h2 { color: inherit; font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.3rem); font-weight: 700; font-style: italic; line-height: 1.05; }
+  .qm-top svg { flex: none; opacity: .8; }
+  .qm-label { overflow: hidden; margin: 0 1rem 1rem; border-radius: .6rem; background: #fff; box-shadow: 0 3px 10px rgb(74 42 6 / .45); }
+  /* The striped edge of an airmail label, in the colours of the logo. */
+  .qm-label::before { content: ''; display: block; height: .7rem; background: repeating-linear-gradient(-55deg, var(--color-accent) 0 1.1rem, #fff 1.1rem 1.7rem, var(--color-brand-600) 1.7rem 2.8rem, #fff 2.8rem 3.4rem); }
+  .qm-label .bf { padding: 1.1rem 1.25rem; border-radius: 0; } .qm-label .bf form { margin-top: 0; }
+  .qm-list { margin: 1rem 1.25rem 0; padding: .6rem 1rem; border-radius: .9rem; background: var(--color-brand-50); line-height: 1.4; }
   .quote-modal .close {
     position: absolute;
     top: 0.75rem;
@@ -42,12 +61,14 @@ const source = path === '/' ? 'home'
     height: 2.5rem;
     border-radius: 0.5rem;
     cursor: pointer;
-    color: #0a1a30;
+    background: #fff;
+    color: var(--color-navy);
   }
-  .quote-modal .close:hover { background: #f4f6fa; }
-  /* On phones the dialog sits on the bottom edge, near the thumb. */
+  .quote-modal .close:hover { background: var(--color-accent); color: #fff; }
+  @media (min-width: 40rem) and (height < 42rem) { .qm-top { padding-block: .45rem; } .qm-label { margin-bottom: .7rem; } .qm-label .bf { padding-block: .85rem .7rem; } .qm-list { margin-top: .7rem; } }
   @media (width < 40rem) {
-    .quote-modal { width: 100%; margin-bottom: 0; border-radius: 1rem 1rem 0 0; }
+    .quote-modal { background: repeating-linear-gradient(90deg, #d9a566 0 5px, #d5a060 5px 10px); }
+    .quote-modal { width: calc(100% - 1.25rem); } .qm-top { padding-left: 1.1rem; } .qm-top svg { display: none; } .qm-label { margin: 0 .6rem .6rem; } .qm-label .bf { padding: 1rem .8rem; }
   }
   html:has(.quote-modal[open]) { overflow: hidden; }
   @keyframes quote-in { from { translate: 0 2rem; opacity: 0; } }
@@ -68,6 +89,22 @@ const source = path === '/' ? 'home'
     event.preventDefault();
     // The side menu has to close first.
     opener.closest<HTMLElement>('[popover]')?.hidePopover();
+    // A button may carry the route already chosen on the page.
+    for (const name of ['from', 'to']) {
+      const value = (opener as HTMLElement).dataset[name];
+      if (value) dialog.querySelector<HTMLInputElement>(`[name=${name}]`)!.value = value;
+    }
+    // So may a note, such as the home size from the truck cards. It is sent as the message of the enquiry.
+    const list = (opener as HTMLElement).dataset.list ?? '';
+    let field = dialog.querySelector<HTMLInputElement>('[name=requirements]');
+    if (!field) {
+      field = Object.assign(document.createElement('input'), { type: 'hidden', name: 'requirements' });
+      dialog.querySelector('form')!.append(field);
+    }
+    field.value = list;
+    const note = dialog.querySelector<HTMLElement>('[data-list-note]')!;
+    note.hidden = !list;
+    note.textContent = list && `${list}. This goes with your enquiry.`;
     dialog.showModal();
   }, true);
 </script>

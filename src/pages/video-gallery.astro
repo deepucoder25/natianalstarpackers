@@ -1,7 +1,6 @@
 ---
 import Layout from '../modules/Template/Layout.astro';
 import PageHero from '../modules/Template/PageHero.astro';
-import Cta from '../modules/Contacts/Cta.astro';
 import { site } from '../config/site';
 import { assets } from '../lib/assets';
 
@@ -10,11 +9,11 @@ const crumbs = [{ name: 'Home', href: '/' }, { name: title, href: '/video-galler
 const count = assets.videos.length + site.youtubeVideos.length;
 ---
 <Layout title={`Video Gallery | ${site.name}`} crumbs={crumbs} noindex={count === 0}
-  description={`Videos of the work of ${site.name}, ${site.homeCity}.`}>
+  description={`Videos of the work of ${site.name}: packing, loading and moving.`}>
   <PageHero title={title} crumbs={crumbs} />
   <div class="wrap mt-6">
     {count === 0 && (
-      <div class="rounded-lg border border-line bg-brand-50 p-8 text-center">
+      <div class="rounded-xl bg-brand-50 p-8">
         <p class="text-lg font-bold text-ink">Videos will be added here soon.</p>
         <p class="mt-2">Meanwhile, see our <a class="font-semibold text-brand-600 underline" href="/gallery/">photo gallery</a>.</p>
       </div>
@@ -34,5 +33,5 @@ const count = assets.videos.length + site.youtubeVideos.length;
       ))}
     </ul>
   </div>
-  <Cta />
+  <div class="h-16 sm:h-24"></div>
 </Layout>

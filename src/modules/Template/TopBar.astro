@@ -1,0 +1,78 @@
+---
+// The first layer of the header: a thin strip with quick links and contact. It scrolls away; the menu below it stays.
+// The email and social links are filled in by LiveDetails when they are saved in the admin panel.
+import { site, whatsappLink } from '../../config/site';
+import { socialIcon } from '../../lib/social';
+import Icon from './Icon.astro';
+import Truck from '../Art/Truck.astro';
+// Only links that are real: '#' in app/Config/Site.php stands for one that is not known yet.
+const social = site.social.filter((s) => s.url !== '#');
+// The colour of the strip: 'white' or 'red' (a light red). Change this one word to switch.
+const look: 'white' | 'red' = 'white';
+// Each item has two short lines: a small label and the name.
+const links = [
+  { small: 'Find your city', label: 'Branches', href: '/branches/', icon: 'building' },
+  { small: 'What to check', label: 'Why choose us', href: '/why-choose-us/', icon: 'shield' },
+  { small: 'From customers', label: 'Reviews', href: '/reviews/', icon: 'star' },
+  { small: 'Any question?', label: 'FAQs', href: '/faqs/', icon: 'help' },
+] as const;
+---
+<div class={`tb tb-${look}`}>
+  <div class="tb-in">
+    <p class="tb-area"><i><Icon name="pin" size={15} /></i><span class="tb-two"><small>House and office shifting</small><b>All over India</b></span></p>
+    <div class="tb-lane scene" aria-hidden="true"><div class="tb-road"><span class="tb-truck"><Truck /></span></div></div>
+    <nav class="tb-links" aria-label="Quick links"><ul>{links.map((l) => <li><a href={l.href} aria-current={Astro.url.pathname === l.href ? 'page' : undefined}><Icon name={l.icon} size={17} /><span class="tb-two"><small>{l.small}</small><b>{l.label}</b></span></a></li>)}</ul></nav>
+    <p class="tb-mail" data-email hidden={!site.email}><Icon name="mail" size={18} /><a href={`mailto:${site.email ?? ''}`}>{site.email}</a></p>
+    <ul class="tb-social" aria-label="Social media" data-social hidden={!social.length}>
+      {social.map((s) => <li><a href={s.url} target="_blank" rel="noopener" title={s.name} aria-label={s.name} set:html={socialIcon(s)} /></li>)}
+    </ul>
+    <div class="tb-act on-red">
+      {site.phone && <a class="tb-phone" href={`tel:${site.phoneIntl}`} aria-label={`Call ${site.phone}`}><Icon name="phone" size={17} /><span class="tb-two"><small>Call us</small><b>{site.phone}</b></span></a>}
+      {site.whatsapp && <a class="tb-wa" href={whatsappLink()} target="_blank" rel="noopener"><Icon name="whatsapp" size={19} /><span class="tb-two"><small>Chat with us on</small><b>WhatsApp</b></span></a>}
+    </div>
+  </div>
+</div>
+<style is:global>
+  .tb { position: relative; z-index: 41; overflow: clip; color: var(--color-ink); font-size: 1.05rem; font-weight: 550; line-height: 1.2; }
+  .tb-white { --chip: #ffe3e3; background: linear-gradient(90deg, #ffe6e6, #fff 26rem); }
+  .tb-red { --chip: #fff; background: linear-gradient(90deg, #ffc9c9, #ffe1e1 55%, #ffd3d3); }
+  /* The two colours of the logo along the lower edge. */
+  .tb::after { content: ''; position: absolute; inset: auto 0 0; height: 3px; background: linear-gradient(100deg, var(--color-accent) 35%, var(--color-brand-600) 35.1%); }
+  .tb-in { display: flex; align-items: center; gap: 1.5rem; width: min(100% - 2rem, 80rem); height: 2.7rem; padding-bottom: 3px; margin-inline: auto; }
+  .tb :is(.tb-area, .tb-mail, .tb-act a) { display: flex; align-items: center; gap: .5rem; white-space: nowrap; }
+  .tb-two { display: grid; line-height: 1.08; white-space: nowrap; } .tb-two small { font-size: .75rem; font-weight: 500; } .tb-two b { font-size: .92rem; font-weight: 750; }
+  .tb [hidden] { display: none !important; }
+  .tb-area i { display: grid; place-items: center; width: 1.65rem; height: 1.65rem; border-radius: 50%; background: var(--color-accent); color: #fff; box-shadow: 0 0 0 3px rgb(237 12 12 / .16); }
+  .tb-area b { color: var(--color-accent-600); font-weight: 750; }
+  /* The truck drives the route between the city pin and the links. The lane hides itself where there is no room for it. */
+  .tb-lane { flex: 1; min-width: 0; align-self: stretch; container-type: inline-size; }
+  .tb-road { position: relative; height: 100%; }
+  .tb-road::before { content: ''; position: absolute; inset: auto 0 .3rem; height: 2px; background: repeating-linear-gradient(90deg, var(--color-brand-500) 0 .7rem, transparent .7rem 1.2rem); opacity: .55; }
+  .tb-truck { position: absolute; left: 0; bottom: .3rem; width: 4.3rem; filter: drop-shadow(0 0 1px var(--color-brand-600)); animation: tb-drive 14s linear infinite; }
+  @keyframes tb-drive { 0% { transform: translateX(0); opacity: 0; } 6%, 92% { opacity: 1; } 100% { transform: translateX(calc(100cqw - 4.3rem)); opacity: 0; } }
+  @container (width < 11rem) { .tb-road { display: none; } }
+  .tb-links, .tb-mail, .tb-social, .tb .tb-wa { display: none !important; }
+  .tb-links ul { display: flex; }
+  .tb-links li + li { border-left: 1px solid rgb(1 49 139 / .2); }
+  .tb-links a { display: flex; align-items: center; gap: .5rem; margin-inline: .3rem; padding: .2rem .5rem; border-radius: .6rem; color: var(--color-brand-600); transition: background-color .2s, color .2s; }
+  .tb-links a:is(:hover, [aria-current]) { background: var(--chip); color: var(--color-accent-600); }
+  .tb-links svg { color: var(--color-accent); } .tb-links small { color: var(--color-ink-700); }
+  @media (64rem <= width < 78rem) { .tb :is(.tb-links, .tb-act) svg { display: none; } .tb-in { gap: .9rem; } }
+  .tb-mail svg { color: var(--color-accent-600); } .tb-mail a:hover { color: var(--color-accent-600); text-decoration: underline; text-underline-offset: 4px; }
+  .tb-social { gap: .3rem; } .tb-social a { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--chip); color: var(--color-brand-600); transition: background-color .2s, color .2s; } .tb-social a:hover { background: var(--color-accent); color: #fff; } .tb-social svg { width: 1.05rem; height: 1.05rem; }
+  /* A slanted red end with a blue stripe before it, like the stripe of the logo. */
+  .tb-act { position: relative; z-index: 1; align-self: stretch; display: flex; margin: 0 0 -3px 1.6rem; padding-bottom: 3px; color: #fff; font-weight: 700; }
+  .tb-act::before, .tb-act::after { content: ''; position: absolute; clip-path: polygon(1.1rem 0, 100% 0, 100% 100%, 0 100%); }
+  .tb-act::before { inset: 0 -100vw 0 -2.2rem; background: linear-gradient(90deg, var(--color-brand-600) 2.4rem, var(--color-accent) 2.4rem); }
+  .tb-act::after { inset: 0 -100vw 0 -1.5rem; background: var(--color-accent); }
+  .tb-act a { position: relative; z-index: 1; } .tb-act a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .tb-wa svg { animation: tb-ring 4s ease-in-out infinite; }
+  @keyframes tb-ring { 0%, 80%, 100% { rotate: 0deg; } 84%, 92% { rotate: -16deg; } 88%, 96% { rotate: 16deg; } }
+  @media (width < 40rem) { .tb-in { gap: .75rem; } }
+  @media (width < 27rem) { .tb-in { gap: .4rem; width: calc(100% - 1.25rem); } .tb-act svg { display: none; } .tb-two small { font-size: .72rem; } .tb-two b { font-size: .9rem; } }
+  @media (width < 23rem) { .tb-area i { display: none; } }
+  @media (min-width: 64rem) { .tb-links { display: block !important; } .tb-mail:not([hidden]), .tb .tb-wa { display: flex !important; } .tb-act { gap: 1.5rem; } }
+  /* On wide screens the number is in the bar below. */
+  @media (min-width: 78rem) { .tb .tb-phone { display: none !important; } .tb-social:not([hidden]) { display: flex !important; } }
+  @media (prefers-reduced-motion: reduce) { .tb-truck { left: calc(50% - 2.15rem); } .tb :is(.tb-truck, .tb-wa svg, .wheel, .truck-body) { animation: none; } }
+</style>

@@ -1,0 +1,38 @@
+---
+// Drawings for car and bike transport, for which there is no photo yet: the vehicle strapped on the bed of a carrier.
+interface Props { kind: 'car' | 'bike'; label?: string }
+const { kind, label } = Astro.props;
+const red = kind === 'bike';
+---
+<svg class="va" viewBox="0 0 640 460" preserveAspectRatio="xMidYMid slice" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
+  <rect x="-2000" width="4640" height="460" fill={red ? '#c40707' : '#1450bd'} />
+  <circle cx="330" cy="190" r="190" fill={red ? '#ed0c0c' : '#2b62cc'} /><circle cx="330" cy="190" r="128" fill={red ? '#f53b3b' : '#4a86ea'} />
+  <path d="M-2000 344h4640v2000h-4640z" fill={red ? '#8f0404' : '#01256b'} />
+  <g class="va-ride">
+    {kind === 'car' ? (
+      <g>
+        <path d="M84 292q-16-4-16-28l5-40q3-20 26-24l74-13 56-47q18-14 44-14h88q28 0 50 17l50 43 76 13q36 6 40 40l5 32q2 20-18 21z" fill="#fff" />
+        <path d="M68 262h513l1 10q2 20-18 21H84q-16-4-16-28z" fill="#cfdbf2" />
+        <path d="M190 188l43-36q11-9 28-9h38v45zM315 143h48q20 0 35 12l39 33H315z" fill="#011b4e" /><path d="M206 184l36-31q6-5 14-5l-36 36zM330 184l36-41h14l-34 41z" fill="#fff" opacity=".35" />
+        <path d="M307 192v78M190 200q-10 40 6 70M440 194q6 40-8 76" stroke="#9fb4de" stroke-width="3" fill="none" /><path d="M322 208h26M206 208h26" stroke="#01318b" stroke-width="6" stroke-linecap="round" />
+        <path d="M546 212l28 8q6 10 6 18h-26q-10-10-8-26z" fill="#ffe9a8" /><path d="M72 218h20v22H70z" fill="#ed0c0c" />
+        {[164, 470].map((x) => <g><circle cx={x} cy="290" r="44" fill="#0a1226" /><circle cx={x} cy="290" r="27" fill="#d9e4f8" /><path d={`M${x} 266v48M${x - 24} 290h48M${x - 17} 273l34 34M${x + 17} 273l-34 34`} stroke="#8fa3cd" stroke-width="5" /><circle cx={x} cy="290" r="8" fill="#ed0c0c" /></g>)}
+        <path d="M128 338l12-62M200 338l-12-62M434 338l12-62M506 338l-12-62" stroke="#ed0c0c" stroke-width="9" stroke-linecap="round" />
+      </g>
+    ) : (
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        {[172, 480].map((x) => <g><circle cx={x} cy="272" r="58" stroke="#0a1226" stroke-width="16" fill="#8f0404" /><circle cx={x} cy="272" r="44" stroke="#fff" stroke-width="4" /><path d={`M${x} 230v84M${x - 42} 272h84M${x - 30} 242l60 60M${x + 30} 242l-60 60`} stroke="#d9e4f8" stroke-width="3" /><circle cx={x} cy="272" r="9" fill="#fff" /></g>)}
+        <path d="M480 272l-52-132M172 272l96-26M268 190l20 82h70l52-92" stroke="#d9e4f8" stroke-width="13" />
+        <path d="M284 210h84l-6 56h-68z" fill="#011b4e" stroke="#011b4e" stroke-width="8" /><path d="M296 226h62M294 240h62M292 254h62" stroke="#8fa3cd" stroke-width="4" />
+        <path d="M288 278h-118q-30 2-46-6" stroke="#cfdbf2" stroke-width="13" />
+        <path d="M280 186q14-46 66-46h54q26 6 22 32-30 26-80 26h-58z" fill="#fff" stroke="#fff" stroke-width="6" /><path d="M306 176q20-20 84-20" stroke="#01318b" stroke-width="9" />
+        <path d="M134 178q60 24 152 6l-8 22q-70 14-124-2z" fill="#011b4e" stroke="#011b4e" stroke-width="8" />
+        <path d="M428 140l-14-34-34 4" stroke="#0a1226" stroke-width="11" /><circle cx="446" cy="150" r="20" fill="#ffe9a8" stroke="#fff" stroke-width="7" />
+        <path d="M426 214q50-34 104 8" stroke="#fff" stroke-width="11" /><path d="M112 224q54-40 104-6" stroke="#fff" stroke-width="11" />
+        <path d="M282 200L208 340M404 170l66 170" stroke="#ffe9a8" stroke-width="7" />
+      </g>
+    )}
+  </g>
+  <path d="M30 336h580v18H30z" fill="#fff" /><path d="M30 354h580v10H30z" fill="#9fb4de" />
+</svg>
+<style>.va { display: block; width: 100%; height: 100%; }</style>

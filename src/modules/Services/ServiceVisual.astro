@@ -1,0 +1,9 @@
+---
+import Picture from '../Template/Picture.astro';
+import VehicleArt from './VehicleArt.astro';
+import { servicePhoto } from '../../lib/assets';
+interface Props { slug: string; name: string; sizes?: string }
+const { slug, name, sizes } = Astro.props;
+const pic = servicePhoto(slug, name);
+---
+{pic ? <Picture photo={pic} sizes={sizes} /> : <VehicleArt kind={slug.includes('bike') ? 'bike' : 'car'} label={`Drawing of ${slug.includes('bike') ? 'a motorcycle' : 'a car'} strapped on a carrier for ${name.toLowerCase()}`} />}

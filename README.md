@@ -9,7 +9,7 @@ What you get out of the box: home page, about, services (one page per service), 
 1. Is poore folder ko copy karein aur naye naam se rakhein, jaise `C:\xampp\htdocs\my-new-site`.
 2. Company details badlein: `app/Config/Site.php` (naam, phone, WhatsApp, address, menu, tagline).
 3. Text badlein: `content/pages/*.md` (har page ka text) aur `content/services/*.md` (har service ki ek file).
-4. Photos daalein: logo `assets/img/logo/`, service photos `assets/img/services/<service-slug>.jpg`, gallery `assets/img/gallery/` (dekhein `assets/img/README.md`).
+4. Photos daalein: logo `assets/img/logo/`, gallery `assets/img/gallery/`, alt text `assets/img/captions.json` (dekhein `assets/img/README.md`).
 5. Rang aur font badlein: `src/styles/global.css` (brand colours `--color-brand-*`, `--color-accent`, `--color-navy`).
 6. Project folder me terminal kholkar chalayein:
 
@@ -100,8 +100,8 @@ Run `php spark app` alone to see every command.
 
 | What | How | Appears |
 | --- | --- | --- |
-| Blog posts | Admin | `/blog/` at once, home page after a rebuild and upload |
-| Reviews | Admin (approved only) | `/reviews/` at once; the newest 5-star reviews also slide on the home page |
+| Blog posts, with a photo | Admin → Blog → New post | `/blog/` and the home page at once; search engines see the home page change after the next build |
+| Reviews | Admin (approved only) | `/reviews/` at once; the newest ones also show on the home page |
 | Page and service text | Edit `content/*.md`, `php spark app seed` | After a rebuild |
 | Mobile, WhatsApp, email, address, social links | Admin → Settings | At once; search engines see it after the next build and upload |
 | Menu and other company details | `app/Config/Site.php` (desktop menu: `src/modules/Template/Header.astro`) | After a rebuild |

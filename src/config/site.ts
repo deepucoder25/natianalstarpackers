@@ -39,6 +39,8 @@ export interface SiteConfig {
   locale: string;
   nav: Link[];
   footerLinks: Link[];
+  /** Offices, shown in the footer, on /contact-us/ and on /branches/. */
+  branches: { city: string; address: string; phone?: string }[];
   /** Shown on /video-gallery/. `id` is the part after "v=" in a YouTube address. */
   youtubeVideos: { id: string; title: string }[];
   social: { name: string; url: string }[];
@@ -75,10 +77,14 @@ export const site: SiteConfig = {
   locale: comp.locale,
   nav: comp.nav,
   footerLinks: comp.footerLinks,
+  branches: comp.branches as SiteConfig['branches'],
   youtubeVideos: comp.youtubeVideos,
   social: comp.social,
   contentPages: comp.contentPages,
 };
+
+/** An office on Google Maps. */
+export const mapLink = (address: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 
 /** A wa.me link that opens a chat with the business, starting with the given (or the default) message. */
 export const whatsappLink = (text = site.whatsappText) =>

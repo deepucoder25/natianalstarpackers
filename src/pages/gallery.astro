@@ -1,47 +1,64 @@
 ---
 import Layout from '../modules/Template/Layout.astro';
 import PageHero from '../modules/Template/PageHero.astro';
-import Cta from '../modules/Contacts/Cta.astro';
+import Picture from '../modules/Template/Picture.astro';
 import { site } from '../config/site';
 import { assets } from '../lib/assets';
 
-const title = 'Photo Gallery';
-const crumbs = [{ name: 'Home', href: '/' }, { name: title, href: '/gallery/' }];
+const title = 'Packing and Loading Photos';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Gallery', href: '/gallery/' }];
 const photos = assets.gallery;
 ---
-<Layout title={`Photo Gallery | ${site.name}`} crumbs={crumbs} noindex={photos.length === 0}
-  description={`Photos of the work of ${site.name}, ${site.homeCity}.`}>
-  <PageHero title={title} crumbs={crumbs} intro={`<p>Photos of our work. Select a photo to see it larger.</p>`} />
-  <photo-gallery class="wrap mt-6 block">
+<Layout title={`House Shifting and Packing Photos | ${site.name}`} crumbs={crumbs} noindex={photos.length === 0}
+  description="Photos of packed sofas, cupboards, cartons and loading for house shifting. See how furniture is wrapped before it goes into the truck.">
+  <PageHero title={title} crumbs={crumbs} intro="<p>Sofas, bed panels, cartons and a truck being loaded. Tap a photo to see it larger.</p>" />
+  <photo-gallery class="wrap mt-10 block">
     {photos.length === 0 && <p>Photos will be added here.</p>}
-    <ul class="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+    <ul class="gl">
       {photos.map((p) => (
         <li>
-          <a href={p.variants.at(-1)!.src} class="group block overflow-hidden rounded-md" data-full data-caption={p.caption}>
-            <img src={p.variants[0]!.src} srcset={p.variants.map((v) => `${v.src} ${v.width}w`).join(', ')} sizes="(min-width: 1024px) 22rem, (min-width: 640px) 50vw, 100vw"
-              width={p.variants[0]!.width} height={p.variants[0]!.height} alt={p.caption} loading="lazy"
-              class="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" />
+          <a href={p.variants.at(-1)!.src} data-full data-caption={p.caption}>
+            <Picture photo={p} sizes="(min-width: 64rem) 26rem, (min-width: 40rem) 46vw, 92vw" />
+            <span>{p.caption}</span>
           </a>
-          <p class="mt-2 text-sm font-semibold text-ink">{p.caption}</p>
         </li>
       ))}
     </ul>
-    <dialog class="m-auto max-h-[92vh] w-[min(70rem,94vw)] rounded-md bg-[#07121f] p-3 backdrop:bg-black/80" aria-label="Photo">
-      <form method="dialog" class="flex justify-end"><button class="cursor-pointer px-3 py-1 font-bold text-white">Close ✕</button></form>
+    <dialog aria-label="Photo">
+      <form method="dialog"><button>Close</button></form>
       <div data-stage></div>
-      <p class="mt-2 text-center text-sm font-semibold text-white"></p>
+      <p></p>
     </dialog>
   </photo-gallery>
-  <Cta />
+  <div class="h-16 sm:h-24"></div>
 </Layout>
 
+<style is:global>
+  /* Prints with a white border, each leaning a little until the pointer is over it. */
+  .gl { columns: 1; column-gap: 1.5rem; padding-top: .75rem; }
+  .gl li { break-inside: avoid; padding-bottom: 1.75rem; }
+  .gl a { display: block; padding: .7rem .7rem 1rem; border-radius: 1rem; background: #fff; box-shadow: 0 18px 40px -18px rgb(1 27 78 / .55), 0 0 0 1px var(--color-line); rotate: var(--r, -1.2deg); transition: rotate .35s cubic-bezier(.3, 1.8, .4, 1), scale .35s; }
+  .gl li:nth-child(3n+2) { --r: 1.4deg; } .gl li:nth-child(3n) { --r: -.5deg; }
+  .gl a:hover { rotate: 0deg; scale: 1.02; }
+  .gl img { width: 100%; border-radius: .5rem; }
+  .gl span { display: block; margin: .8rem .4rem 0; color: var(--color-ink); font-weight: 600; line-height: 1.35; }
+  @media (min-width: 40rem) { .gl { columns: 2; } }
+  @media (min-width: 64rem) { .gl { columns: 3; } }
+  photo-gallery dialog { margin: auto; width: min(70rem, 94vw); max-height: 94vh; padding: .9rem; border: 0; border-radius: 1rem; background: var(--color-navy); color: #fff; }
+  photo-gallery dialog::backdrop { background: rgb(1 27 78 / .85); }
+  photo-gallery dialog form { display: flex; justify-content: flex-end; }
+  photo-gallery dialog button { padding: .5rem 1rem; font-weight: 700; cursor: pointer; }
+  photo-gallery dialog img { margin: 0 auto; max-height: 76vh; width: auto; border-radius: .5rem; }
+  photo-gallery dialog p { margin-top: .75rem; text-align: center; }
+</style>
 <script>
   class PhotoGallery extends HTMLElement {
     connectedCallback() {
+      if (this.dataset.ready) return;
+      this.dataset.ready = 'yes';
       const dialog = this.querySelector('dialog')!;
       // Made here so the page never holds an empty image.
       const large = document.createElement('img');
-      large.className = 'mx-auto max-h-[78vh] w-auto rounded-lg';
       dialog.querySelector('[data-stage]')!.append(large);
       // Without JavaScript each link simply opens the image.
       this.addEventListener('click', (e) => {
@@ -56,5 +73,5 @@ const photos = assets.gallery;
       });
     }
   }
-  customElements.define('photo-gallery', PhotoGallery);
+  if (!customElements.get('photo-gallery')) customElements.define('photo-gallery', PhotoGallery);
 </script>

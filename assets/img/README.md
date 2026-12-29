@@ -4,12 +4,11 @@ Add files here, then run `npm run build`. A missing image is simply not shown.
 
 | Path | Used for |
 | --- | --- |
-| `logo/` (first image) | Header and footer logo. Also the favicon, unless `logo/icon.png` (a square icon) is there too. |
-| `hero.jpg` | Home page photo (used for social-media previews). |
-| `services/<service-slug>.jpg` | Photo on that service page, for example `services/web-design.jpg`. |
-| `gallery/` | The photo gallery. The file name becomes the caption, so keep it descriptive. |
-| `faces/` | Up to three small customer or team photos for the "Happy customers" badge on the home page. |
+| `logo/` (first image) | Header and footer logo, with a transparent background. `logo/icon.png` is the favicon. |
+| `gallery/` | Photos of the gallery page and of the sections. The file name is the web address, so describe the photo in it. |
+| `captions.json` | Alt text and caption of each gallery photo, by file name without the extension. Without an entry, the file name is used. |
+| `services/<service-slug>.jpg` | Optional: a photo for one service, for example `services/car-transport.jpg`. Otherwise `src/lib/assets.ts` says which gallery photo a service shows. |
 
 Videos (`.mp4`) go in `assets/video/` and appear on the video gallery page.
 
-Use lowercase, hyphenated names. Images are resized and converted to WebP by the build, kept under about 150 KB on desktop and 50 KB on phones.
+Use lowercase, hyphenated names. The build converts photos to WebP and keeps every file under 50 KB.
