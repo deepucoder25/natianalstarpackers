@@ -49,7 +49,7 @@ function moveInto(folder, base) {
     text = text.split(`${origin}/`).map((part, i) => (i && !part.startsWith(inside) ? inside + part : part)).join(`${origin}/`);
     if (type === 'html') {
       text = text.replace(/(\s(?:href|src|action|poster|data-[a-z-]+)=")\/(?!\/)/g, `$1${base}/`)
-        .replace(/(\ssrcset=")([^"]*)/g, (all, start, list) => start + list.replace(/(^|,\s*)\/(?!\/)/g, `$1${base}/`));
+        .replace(/(\s(?:image)?srcset=")([^"]*)/g, (all, start, list) => start + list.replace(/(^|,\s*)\/(?!\/)/g, `$1${base}/`));
     }
     if (type === 'html' || type === 'css') text = text.replace(/(url\(\s*["']?)\/(?!\/)/g, `$1${base}/`);
     // In scripts only files and the API: other strings starting with "/" are API routes, added to the API address.
@@ -99,11 +99,28 @@ async function build() {
   assemble();
 }
 
+// The built pages show some pictures from the media library of this computer, such as the blog cards on the home page.
+// They go along, because the server has its own library with other file names.
+function copyUploads() {
+  const names = new Set();
+  for (const entry of readdirSync(release, { withFileTypes: true, recursive: true })) {
+    if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
+    for (const [, name] of readFileSync(join(entry.parentPath, entry.name), 'utf8').matchAll(/\/media\/file\/([0-9a-f-]{36}(?:-\d+)?\.\w+)/g)) names.add(name);
+  }
+  const target = join(release, 'api', 'v1', 'media', 'file');
+  for (const name of names) {
+    const file = join(localData.UPLOAD_DIR, name);
+    if (existsSync(file)) cpSync(file, join(target, name));
+  }
+}
+
 function assemble() {
   const dist = join(root, 'dist');
   const app = join(release, 'site-app');
   rmSync(release, { recursive: true, force: true });
   cpSync(dist, release, { recursive: true });
+
+  copyUploads();
 
   const base = basePath();
   if (base) moveInto(release, base);
