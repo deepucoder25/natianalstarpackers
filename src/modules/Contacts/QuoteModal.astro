@@ -1,5 +1,5 @@
 ---
-// The quote form in a dialog that looks like a taped carton with a shipping label on it; the form is the label. Any link marked data-quote opens it; without JavaScript the link still works.
+// The quote form in a dialog: a plain white sheet with the route on a light blue panel. Any link marked data-quote opens it; without JavaScript the link still works.
 import BookingForm from './BookingForm.astro';
 
 const path = Astro.url.pathname;
@@ -13,17 +13,10 @@ const chosen = path.match(/^\/services\/([^/]+)/)?.[1] ?? '';
   <button type="button" class="close" data-close aria-label="Close">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
   </button>
-  <div class="qm-top">
-    <h2>Get a moving quote</h2>
-    <svg viewBox="0 0 112 48" width="112" height="48" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" aria-hidden="true">
-      <path d="M4 44h44M16 36V18H8L19 5l11 13h-7v18zM36 36V18h-5" fill="none" /><path d="M33 13 38 5l11 13h-7v18h-6" />
-      <path d="M74 5h22q3 20-11 21Q71 25 74 5zM85 26v16M75 43h20M87 6l-4 7 5 3-3 6" />
-    </svg>
-  </div>
-  <div class="qm-label">
-    <p class="qm-list" data-list-note hidden></p>
-    <BookingForm source={source} uid="modal" heading="" chips={chosen} />
-  </div>
+  <h2>Get a moving quote</h2>
+  <p class="qm-sub">Tell us the route and your number. We will call you back.</p>
+  <p class="qm-list" data-list-note hidden></p>
+  <BookingForm source={source} uid="modal" heading="" chips={chosen} />
 </dialog>
 
 <style is:global>
@@ -36,39 +29,35 @@ const chosen = path.match(/^\/services\/([^/]+)/)?.[1] ?? '';
     overflow-y: auto;
     overscroll-behavior: contain;
     border: 0;
-    border-radius: .9rem;
-    /* Cardboard: the paper tape, then fine ribs. */
-    background: linear-gradient(90deg, transparent 57%, #f0d5aa 57% 68%, transparent 68%), repeating-linear-gradient(90deg, #d9a566 0 5px, #d5a060 5px 10px);
-    color: inherit;
+    border-radius: 1.75rem;
+    background: #fff;
+    box-shadow: 0 24px 60px -12px rgb(1 27 78 / .7);
+    color: var(--color-ink-700);
   }
   .quote-modal::backdrop { background: rgb(1 27 78 / .75); }
   .quote-modal[open] { animation: quote-in 0.25s ease-out; }
-  .qm-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem 4.25rem .8rem 1.5rem; color: var(--color-navy); }
-  .qm-top h2 { color: inherit; font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.3rem); font-weight: 700; font-style: italic; line-height: 1.05; }
-  .qm-top svg { flex: none; opacity: .8; }
-  .qm-label { overflow: hidden; margin: 0 1rem 1rem; border-radius: .6rem; background: #fff; box-shadow: 0 3px 10px rgb(74 42 6 / .45); }
-  /* The striped edge of an airmail label, in the colours of the logo. */
-  .qm-label::before { content: ''; display: block; height: .7rem; background: repeating-linear-gradient(-55deg, var(--color-accent) 0 1.1rem, #fff 1.1rem 1.7rem, var(--color-brand-600) 1.7rem 2.8rem, #fff 2.8rem 3.4rem); }
-  .qm-label .bf { padding: 1.1rem 1.25rem; border-radius: 0; } .qm-label .bf form { margin-top: 0; }
-  .qm-list { margin: 1rem 1.25rem 0; padding: .6rem 1rem; border-radius: .9rem; background: var(--color-brand-50); line-height: 1.4; }
+  .quote-modal h2 { padding: 1.5rem 4.75rem 0 1.75rem; font-size: clamp(1.7rem, 1.3rem + 1.6vw, 2.3rem); font-weight: 700; font-style: italic; line-height: 1.05; }
+  .qm-sub { padding: .3rem 1.75rem 0; line-height: 1.35; }
+  .qm-list { margin: .8rem 1.75rem 0; padding: .6rem 1rem; border-radius: .9rem; background: var(--color-brand-50); line-height: 1.4; }
+  .quote-modal .bf { padding: 1rem 1.75rem 1.4rem; background: none; } .quote-modal .bf form { margin-top: 0; }
   .quote-modal .close {
     position: absolute;
-    top: 0.75rem;
-    right: 0.75rem;
+    top: 1.1rem;
+    right: 1.1rem;
     display: grid;
     place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 0.5rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
     cursor: pointer;
-    background: #fff;
+    background: #e4edfd;
     color: var(--color-navy);
   }
   .quote-modal .close:hover { background: var(--color-accent); color: #fff; }
-  @media (min-width: 40rem) and (height < 42rem) { .qm-top { padding-block: .45rem; } .qm-label { margin-bottom: .7rem; } .qm-label .bf { padding-block: .85rem .7rem; } .qm-list { margin-top: .7rem; } }
+  @media (min-width: 40rem) and (height < 42rem) { .quote-modal h2 { padding-top: 1rem; } .quote-modal .bf { padding-block: .7rem .9rem; } }
   @media (width < 40rem) {
-    .quote-modal { background: repeating-linear-gradient(90deg, #d9a566 0 5px, #d5a060 5px 10px); }
-    .quote-modal { width: calc(100% - 1.25rem); } .qm-top { padding-left: 1.1rem; } .qm-top svg { display: none; } .qm-label { margin: 0 .6rem .6rem; } .qm-label .bf { padding: 1rem .8rem; }
+    .quote-modal { width: calc(100% - 1.25rem); border-radius: 1.4rem; } .quote-modal h2 { padding: 1.2rem 4rem 0 1.1rem; } .qm-sub { padding-inline: 1.1rem 3.75rem; } .qm-list { margin-inline: 1.1rem; } .quote-modal .bf { padding: .8rem 1.1rem 1.1rem; }
+    .quote-modal .close { top: .8rem; right: .8rem; }
   }
   html:has(.quote-modal[open]) { overflow: hidden; }
   @keyframes quote-in { from { translate: 0 2rem; opacity: 0; } }

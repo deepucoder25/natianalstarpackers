@@ -128,13 +128,10 @@ const menu = [{ label: 'Home', href: '/' }, ...site.nav]
   .sm-sheet { display: flex; flex-direction: column; height: 100%; }
   .sm-sheet > * { width: 100%; max-width: 36rem; margin-inline: auto; }
   .sm-top { display: flex; align-items: center; justify-content: space-between; padding: .7rem 1.1rem; }
-  /* The same red and blue stripes as on the label of the quote dialog. */
-  .sm-sheet::before { content: ''; flex: none; order: 1; height: .6rem; background: repeating-linear-gradient(-55deg, var(--color-accent) 0 1.1rem, #fff 1.1rem 1.7rem, var(--color-brand-600) 1.7rem 2.8rem, #fff 2.8rem 3.4rem); }
-  .sm-list { order: 2; } .sm-actions { order: 3; }
   .sm-top img { display: block; width: auto; height: 3.1rem; }
   .sm-close { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-left: auto; border-radius: .8rem; background: var(--color-brand-50); color: var(--color-brand-600); cursor: pointer; transition: rotate .3s, background-color .2s, color .2s; }
   .sm-close:hover { rotate: 90deg; background: var(--color-accent); color: #fff; }
-  .sm-list { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: .7rem .8rem .8rem; }
+  .sm-list { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: .7rem .8rem .8rem; border-top: 1px solid #e3eaf7; }
   /* The rows share the free height of a tall phone. */
   .sm-list > li { display: grid; flex: 1 0 auto; max-height: 4.7rem; align-items: center; } .sm-list > li:has(details[open]) { max-height: none; flex-grow: 0; }
   .sm-list > li + li { border-top: 1px solid #e3eaf7; }

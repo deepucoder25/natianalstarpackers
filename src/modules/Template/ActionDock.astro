@@ -1,6 +1,6 @@
 ---
 // Call, WhatsApp and quote, always in reach. Phones and tablets: a bar at the bottom.
-// Computers: three floating buttons at the right edge. The label shows on wide screens, on others when pointed at.
+// Computers: call and WhatsApp as floating buttons at the right edge; the quote button is in the header there. The label shows on wide screens, on others when pointed at.
 import { site, whatsappLink } from '../../config/site';
 import Icon from './Icon.astro';
 ---
@@ -23,6 +23,7 @@ import Icon from './Icon.astro';
   @media (width < 23rem) { .dock a { gap: .25rem; padding-inline: .3rem; font-size: .875rem; } }
   @media (width >= 64rem) {
     .dock { inset: auto 1rem 1.5rem auto; flex-direction: column; align-items: flex-end; gap: .7rem; pointer-events: none; }
+    .dock .dock-main { display: none; }
     .dock a { gap: 0; height: 3.25rem; min-width: 3.25rem; padding: 0 1rem; border: 2px solid #fff; border-radius: 2rem; box-shadow: 0 10px 24px -8px rgb(1 27 78 / .6); pointer-events: auto; transition: translate .2s; }
     .dock a:hover { translate: -3px 0; }
     .dock span { max-width: 0; overflow: hidden; transition: max-width .3s, margin .3s; }

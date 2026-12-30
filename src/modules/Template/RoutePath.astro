@@ -1,5 +1,5 @@
 ---
-// The breadcrumb drawn as a route: it starts at the house (Home), follows a dashed line and ends at a red pin, the page you are on.
+// The breadcrumb drawn as a route: it starts at the house (Home), an arrow points to each next stop, and it ends at a red pin, the page you are on.
 // A stop marked "plain" is only text, without a link. Normally white on blue with the names under the stops. With "line" it is for a light background and, on computers, stands in one line.
 import type { Crumb } from '../../lib/seo';
 import Icon from './Icon.astro';
@@ -18,10 +18,10 @@ const last = crumbs.length - 1;
 </nav>
 <style is:global>
   .rp { --dot: #fff; --in: var(--color-brand-600); --dash: #8db4f5; --ring: rgb(255 255 255 / .2); }
-  /* Every stop has the same width, so the dashed line runs from the middle of one to the middle of the next. */
+  /* Every stop has the same width, so the arrow sits halfway between two of them. */
   .rp ol { display: flex; justify-content: center; }
-  .rp li { position: relative; flex: 0 1 9.5rem; min-width: 0; }
-  .rp li + li::before { content: ''; position: absolute; top: 1.2rem; left: calc(-50% + 1.45rem); right: calc(50% + 1.45rem); border-top: 3px dashed var(--dash); }
+  .rp li { position: relative; flex: 0 1 6.5rem; min-width: 0; }
+  .rp li + li::before { content: ''; position: absolute; top: 1.25rem; left: 0; width: .7rem; height: .7rem; border: solid var(--dash); border-width: 3px 3px 0 0; translate: -65% -50%; rotate: 45deg; }
   .rp li :is(a, span) { display: grid; justify-items: center; gap: .35rem; padding-inline: .25rem; font-size: 1.05rem; line-height: 1.2; text-align: center; }
   .rp li i { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--dot); color: var(--in); transition: scale .2s; }
   .rp li i:empty { width: 1.1rem; height: 1.1rem; margin: .7rem; border: 4px solid var(--dot); background: var(--in); }
@@ -35,13 +35,15 @@ const last = crumbs.length - 1;
   @media (min-width: 64rem) {
     .rp-line ol { justify-content: flex-start; }
     .rp-line li { display: flex; align-items: center; flex: none; }
-    .rp-line li + li::before { position: static; width: clamp(.9rem, 2vw, 2rem); margin-inline: .45rem; }
-    .rp-line li :is(a, span) { display: flex; align-items: center; gap: .4rem; padding: 0; white-space: nowrap; }
+    .rp-line li + li::before { position: static; flex: none; width: .6rem; height: .6rem; margin-inline: .25rem .5rem; translate: none; }
+    /* Clear of the ring around the red pin. */
+    .rp-line li + li:last-child::before { margin-right: .8rem; }
+    .rp-line li :is(a, span) { display: flex; align-items: center; gap: .3rem; padding: 0; white-space: nowrap; }
     .rp-line li i { width: 2.1rem; height: 2.1rem; } .rp-line li i:empty { width: .95rem; height: .95rem; margin: 0; }
   }
   /* Less room beside the truck: the little house alone stands for "Home". */
   @media (64rem <= width < 78rem) {
     .rp-line li:first-child b { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
-    .rp-line li + li::before { width: .8rem; margin-inline: .35rem; }
+    .rp-line li + li::before { width: .5rem; height: .5rem; margin-inline: .2rem .4rem; }
   }
 </style>

@@ -14,7 +14,7 @@ interface Props {
   service?: string;
   /** short: a few fields. full: every field. The home page has its own form, QuoteTicket.astro. */
   layout?: 'short' | 'full';
-  /** The look of the quote dialog: services as small buttons instead of a list, and a swap button between the two places.
+  /** The look of the quote dialog: the two places on one panel with a swap button, and services as buttons instead of a list.
    *  The text is the slug of the service chosen at first, or empty. */
   chips?: string;
   /** Show call and WhatsApp under the form. */
@@ -34,11 +34,19 @@ const label = chips !== undefined && !service;
   <form method="post">
     <input type="hidden" name="source" value={source} />
     <p class="absolute -left-[9999px]" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label></p>
+    <div class={label ? 'bf-route wide' : 'contents'}>
     <div class="fl"><input class="field" id={`${id}-from`} name="from" value={from || undefined} maxlength="80" placeholder="City or area" />
       <label for={`${id}-from`}>Moving from</label></div>
     <div class="fl"><input class="field" id={`${id}-to`} name="to" maxlength="80" placeholder="City or area" />
       <label for={`${id}-to`}>Moving to</label>
-      {label && <button type="button" class="bf-swap" data-swap aria-label="Swap the two places"><Icon name="swap" size={16} /></button>}</div>
+      {label && <button type="button" class="bf-swap" data-swap aria-label="Swap the two places"><Icon name="swap" size={18} /></button>}</div>
+    </div>
+    {label && services.length > 0 && (
+      <fieldset class="bf-chips wide">
+        <legend>Which service?</legend>
+        <div>{services.map((s) => <label><input type="radio" name="serviceType" value={s.name} checked={s.slug === chips} /><span>{s.name}</span></label>)}</div>
+      </fieldset>
+    )}
     <div class="fl"><input class="field" id={`${id}-name`} name="name" required minlength="2" maxlength="80" autocomplete="name" placeholder="Full name" />
       <label for={`${id}-name`}>Your name *</label></div>
     <div class="fl"><input class="field" id={`${id}-phone`} name="phone" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel" placeholder="10-digit number" />
@@ -51,12 +59,7 @@ const label = chips !== undefined && !service;
           <label for={`${id}-date`}>Moving date</label></div>
       </Fragment>
     )}
-    {service ? <input type="hidden" name="serviceType" value={service} /> : label ? services.length > 0 && (
-      <fieldset class="bf-chips wide">
-        <legend>Which service?</legend>
-        <div>{services.map((s) => <label><input type="radio" name="serviceType" value={s.name} checked={s.slug === chips} />{s.name}</label>)}</div>
-      </fieldset>
-    ) : services.length > 0 && (
+    {service ? <input type="hidden" name="serviceType" value={service} /> : !label && services.length > 0 && (
       <div class="fl fl-up wide"><select class="field" id={`${id}-service`} name="serviceType">
           <option value="">Choose one</option>
           {services.map((s) => <option>{s.name}</option>)}
@@ -85,33 +88,33 @@ const label = chips !== undefined && !service;
   .bf-h { font-size: 1.75rem; font-weight: 700; font-style: italic; }
   .bf form { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-top: 1rem; }
   .bf .wide { grid-column: 1 / -1; }
-  .bf-chips legend { margin-bottom: .4rem; color: var(--color-ink); font-weight: 650; }
-  .bf-chips > div { display: flex; flex-wrap: wrap; gap: .45rem; }
-  .bf-chips label { position: relative; flex: 1 0 auto; padding: .5rem .8rem; border: 2px solid #c5d3ee; border-radius: 2rem; color: var(--color-ink); font-size: .95rem; font-weight: 600; line-height: 1.2; text-align: center; white-space: nowrap; transition: background-color .2s, border-color .2s, color .2s; }
+  /* The quote dialog: the two places on a light blue panel, joined by a dotted line with the swap button on it. */
+  .bf-route { position: relative; display: grid; gap: .6rem; padding: .8rem; border-radius: 1.25rem; background: #e4edfd; }
+  .bf-label .field { border-color: #b9caea; } .bf-label .field:focus { border-color: var(--color-brand-600); }
+  .bf-route .field { padding-left: 2.6rem; border-color: transparent; } .bf-route .fl label { left: calc(2.6rem + 2px); }
+  .bf-route .fl::before { content: ''; position: absolute; z-index: 1; left: 1rem; top: 50%; width: .95rem; height: .95rem; translate: 0 -50%; border: 4px solid var(--color-brand-600); border-radius: 50%; background: #fff; pointer-events: none; }
+  .bf-route .fl + .fl::before { border-color: var(--color-accent); border-radius: 50% 50% 50% 0; rotate: -45deg; }
+  .bf-swap { position: absolute; z-index: 1; right: 1rem; top: -.3rem; translate: 0 -50%; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 3px solid #e4edfd; border-radius: 50%; background: var(--color-brand-600); color: #fff; cursor: pointer; transition: background-color .2s; }
+  .bf-swap svg { rotate: 90deg; } .bf-swap:hover { background: var(--color-accent); }
+  .bf-chips legend { margin-bottom: .45rem; color: var(--color-ink); font-weight: 650; }
+  .bf-chips > div { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .bf-chips label { position: relative; display: flex; align-items: center; gap: .55rem; min-height: 2.9rem; padding: .35rem .7rem; border-radius: .8rem; background: #f0f5fd; color: var(--color-ink); font-size: 1rem; font-weight: 600; line-height: 1.12; transition: background-color .2s, color .2s; }
   .bf-chips input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-  .bf-chips label:hover { border-color: var(--color-brand-600); }
-  .bf-chips label:has(:checked) { border-color: var(--color-brand-600); background: var(--color-brand-600); color: #fff; }
+  .bf-chips label::before { content: ''; flex: none; width: 1.1rem; height: 1.1rem; border: 2px solid #7f95c6; border-radius: 50%; background: #fff; }
+  .bf-chips label:hover { background: #dbe7fc; }
+  .bf-chips label:has(:checked) { background: var(--color-brand-600); color: #fff; } .bf-chips label:has(:checked)::before { border: 5px solid #fff; background: var(--color-accent); }
   .bf-chips label:has(:focus-visible) { outline: 3px solid var(--color-brand-500); outline-offset: 2px; }
-  .bf-swap { position: absolute; z-index: 1; left: calc(var(--gap, .8rem) / -2); top: 50%; translate: -50% -50%; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border: 3px solid #fff; border-radius: 50%; background: var(--color-accent); color: #fff; cursor: pointer; transition: background-color .2s; }
-  .bf-swap:hover { background: var(--color-brand-600); }
-  .bf .fl:has(.bf-swap) .field { padding-left: 1.4rem; } .bf .fl:has(.bf-swap) label { left: calc(1.4rem + 2px); }
-  /* With room, the two places stand one above the other, joined by a dotted line, beside the name and number. */
-  @media (min-width: 40rem) {
-    .bf-label form { grid-template-rows: auto auto; grid-auto-flow: column; }
-    .bf-label form > .fl { grid-column: 1; grid-row: 1; } .bf-label form > .fl:has(.bf-swap) { grid-row: 2; }
-    .bf-label form > .fl:has([name=name]) { grid-area: 1 / 2; } .bf-label form > .fl:has([name=phone]) { grid-area: 2 / 2; }
-    .bf-label form > .bf-chips { grid-row: 3; } .bf-label form > .btn { grid-row: 4; } .bf-label form > .bf-status { grid-row: 5; }
-    .bf-label .fl:has([name=from], [name=to]) .field { padding-left: 2.6rem; } .bf-label .fl:has([name=from], [name=to]) label { left: calc(2.6rem + 2px); }
-    .bf-label .fl:has([name=from], [name=to])::before { content: ''; position: absolute; z-index: 1; left: 1rem; top: 50%; width: .95rem; height: .95rem; translate: 0 -50%; border: 4px solid var(--color-brand-600); border-radius: 50%; background: #fff; pointer-events: none; }
-    .bf-label .fl:has([name=to])::before { border-color: var(--color-accent); border-radius: 50% 50% 50% 0; rotate: -45deg; }
-    .bf-label .fl:has([name=from])::after { content: ''; position: absolute; z-index: 1; left: calc(1rem + .475rem - 1.5px); top: calc(50% + .7rem); height: calc(100% + .8rem - 1.5rem); border-left: 3px dotted #7f95c6; pointer-events: none; }
-    .bf-swap { left: auto; right: 1rem; top: -.4rem; translate: 0 -50%; } .bf-swap svg { rotate: 90deg; }
+  @media (width >= 40rem) {
+    .bf-route { grid-template-columns: 1fr 1fr; gap: 3.6rem; }
+    .bf-route::before { content: ''; position: absolute; left: calc(50% - 1.8rem); width: 3.6rem; top: 50%; border-top: 3px dotted #7f95c6; translate: 0 -50%; }
+    .bf-swap { right: auto; left: -1.8rem; top: 50%; translate: -50% -50%; } .bf-swap svg { rotate: none; }
+    .bf-chips > div { grid-template-columns: repeat(4, 1fr); }
   }
   .bf-status { font-weight: 650; }
   .bf-status:empty { display: none; }
   @media (min-width: 40rem) { .bf { padding: 1.6rem; } }
-  @media (width < 26rem) { .bf form { gap: .7rem .6rem; --gap: .6rem; } .bf-chips > div { gap: .35rem; } .bf-chips label { padding: .42rem .5rem; font-size: .88rem; } .bf { --fl: .95rem; padding-inline: 1.1rem; } }
-  @media (width < 22rem) { .bf form { grid-template-columns: 1fr; } .bf.bf-label { --fl: .85rem; } .bf.bf-label form { grid-template-columns: 1fr 1fr; } .bf-chips label { padding-inline: .3rem; font-size: .8rem; } }
+  @media (width < 26rem) { .bf form { gap: .7rem .6rem; } .bf { --fl: .95rem; padding-inline: 1.1rem; } }
+  @media (width < 22rem) { .bf form { grid-template-columns: 1fr; } }
 </style>
 
 <script>

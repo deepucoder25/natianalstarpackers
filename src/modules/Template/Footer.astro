@@ -1,9 +1,12 @@
 ---
-import { site, whatsappLink, mapLink } from '../../config/site';
+import { site, states, whatsappLink, mapLink } from '../../config/site';
 import { assets } from '../../lib/assets';
 import { socialIcon } from '../../lib/social';
 import { getServices } from '../../lib/api';
 import Icon from './Icon.astro';
+// A state page and its city pages show only the office of that state; every other page shows all offices.
+const here = states.find((s) => [s, ...s.cities].some((p) => p.href === Astro.url.pathname))?.office?.office;
+const branches = here ? [here] : site.branches;
 const services = await getServices();
 const logo = assets.logo?.[0];
 const LEGAL = ['/privacy-policy/', '/terms-and-conditions/'];
@@ -41,7 +44,7 @@ const legal = links.filter((n) => LEGAL.includes(n.href));
       {site.phone2 && <a class="ft-line" href={`tel:+91${site.phone2.replace(/\D/g, '').slice(-10)}`}><i><Icon name="phone" /></i><b>{site.phone2}</b></a>}
       {site.whatsapp && <a class="ft-line" href={whatsappLink()} target="_blank" rel="noopener"><i><Icon name="whatsapp" /></i>Message on WhatsApp</a>}
       <p class="ft-line" data-email hidden={!site.email}><i><Icon name="mail" /></i><a href={`mailto:${site.email ?? ''}`}>{site.email}</a></p>
-      {site.branches.map((b) => <a class="ft-line ft-office" href={mapLink(b.address)} data-branch target="_blank" rel="noopener"><i><Icon name="pin" /></i><address class="not-italic"><b>{b.city}</b>{b.address}</address></a>)}
+      {branches.map((b) => <a class="ft-line ft-office" href={mapLink(b.address)} data-branch target="_blank" rel="noopener"><i><Icon name="pin" /></i><address class="not-italic"><b>{b.city}</b>{b.address}</address></a>)}
       {!site.branches.length && <div class="ft-line" data-address hidden={!site.addressText}><i><Icon name="pin" /></i><address class="not-italic">{site.addressText}</address></div>}
     </div>
   </div>

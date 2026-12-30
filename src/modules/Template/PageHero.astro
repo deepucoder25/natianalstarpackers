@@ -22,7 +22,10 @@ const { title, crumbs, intro } = Astro.props;
   .ph-intro a { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 
   /* The route is a little smaller here than its own size. */
-  .ph .rp li + li::before { top: .95rem; left: calc(-50% + 1.2rem); right: calc(50% + 1.2rem); }
+  .ph .rp li { flex-basis: 5.5rem; }
+  .ph .rp li + li::before { top: 1rem; }
+  /* A long name of the page you are on may reach a little past its stop. */
+  .ph .rp li [aria-current] { margin-inline: -.5rem; padding-inline: 0; }
   .ph .rp li i { width: 2rem; height: 2rem; } .ph .rp li i:empty { width: 1rem; height: 1rem; margin: .5rem; } .ph .rp li i svg { width: 17px; height: 17px; }
   .ph .rp li :is(a, span) { gap: .2rem; font-size: 1rem; }
   @media (width < 23rem) { .ph .rp li :is(a, span) { font-size: .92rem; } }
