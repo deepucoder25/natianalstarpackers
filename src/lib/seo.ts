@@ -2,7 +2,7 @@ import { site } from '../config/site';
 import { assets } from './assets';
 import type { PageContent } from './api';
 
-export interface Crumb { name: string; href: string }
+export interface Crumb { name: string; href: string; /** Shown without a link in the path on the page. */ plain?: boolean }
 
 /** The values that {{tokens}} in stored content stand for. */
 export const fillValues = (): Record<string, string> => ({

@@ -3,6 +3,7 @@
 namespace Modules\Pages\Controllers;
 
 use Modules\Blog\Controllers\Blog;
+use Modules\Gallery\Controllers\Gallery;
 use Modules\Reviews\Controllers\Reviews;
 use App\Libraries\Db;
 use App\Libraries\Markdown;
@@ -11,7 +12,7 @@ use App\Libraries\Vp;
 use CodeIgniter\Controller;
 
 /**
- * The pages whose content changes without a rebuild: blog, reviews, sitemap and "page not found".
+ * The pages whose content changes without a rebuild: blog, photo gallery, reviews, sitemap and "page not found".
  * Their design comes from templates made by the website build; this only fills them in.
  */
 class Site extends Controller
@@ -45,6 +46,9 @@ class Site extends Controller
             }
             if ($path === 'blog') {
                 return $this->blogList();
+            }
+            if ($path === 'gallery') {
+                return $this->gallery();
             }
             if ($path === 'reviews') {
                 return $this->reviews();
@@ -160,6 +164,24 @@ class Site extends Controller
         return $this->html($template);
     }
 
+    private function gallery(): mixed
+    {
+        $template = Template::load('gallery') ?? throw new \RuntimeException('Missing template');
+        $photos = Db::instance()->all(Gallery::PUBLIC_LIST);
+
+        $template->repeat('photo', array_map(static fn ($p) => [
+            'values' => ['FILE' => explode('.', $p['filename'])[0], 'ALT' => $p['alt'], 'CAPTION' => $p['caption'] ?: $p['alt'],
+                'WIDTH' => (int) $p['width'], 'HEIGHT' => (int) $p['height']],
+            'blocks' => [],
+        ], $photos));
+        $template->block('empty', $photos === []);
+        if ($photos === []) {
+            $template->noindex();
+        }
+
+        return $this->html($template);
+    }
+
     private function reviews(): mixed
     {
         $template = Template::load('reviews') ?? throw new \RuntimeException('Missing template');
@@ -201,6 +223,9 @@ class Site extends Controller
         }
         foreach ($posts as $post) {
             $urls[] = ["/blog/{$post['slug']}/", $post['updated_at']];
+        }
+        if (Db::instance()->get(Gallery::PUBLIC_LIST . ' LIMIT 1')) {
+            $urls[] = ['/gallery/'];
         }
         if (Db::instance()->get("SELECT 1 FROM reviews WHERE status = 'approved'")) {
             $urls[] = ['/reviews/'];

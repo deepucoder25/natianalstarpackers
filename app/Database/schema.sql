@@ -57,7 +57,7 @@ CREATE TABLE booking_notes (
 CREATE TABLE media (
   id {ID}, kind VARCHAR(12) NOT NULL, filename VARCHAR(60) UNIQUE, url VARCHAR(200), alt VARCHAR(200) NOT NULL DEFAULT '',
   caption VARCHAR(300) NOT NULL DEFAULT '', width INTEGER, height INTEGER, size_bytes INTEGER, created_by INTEGER,
-  created_at VARCHAR(30) NOT NULL, FOREIGN KEY (created_by) REFERENCES admins(id)
+  created_at VARCHAR(30) NOT NULL, gallery INTEGER NOT NULL DEFAULT 0, FOREIGN KEY (created_by) REFERENCES admins(id)
 ) {END};
 
 CREATE TABLE blog_categories (id {ID}, name VARCHAR(60) NOT NULL, slug VARCHAR(100) NOT NULL UNIQUE) {END};

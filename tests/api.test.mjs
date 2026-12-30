@@ -224,6 +224,37 @@ test('media: verifies content, serves safely and warns before deleting used file
   assert.equal((await link('javascript:alert(1)')).status, 400);
 });
 
+test('gallery: photos are added, ordered and removed in the admin panel', async () => {
+  const list = async () => (await call('/admin/media', { session: editor })).body.filter((m) => m.gallery > 0).sort((a, b) => b.gallery - a.gallery).map((m) => m.id);
+  const start = await list();
+  const add = async (colour) => {
+    const form = new FormData();
+    form.set('file', new Blob([await sharp({ create: { width: 600, height: 400, channels: 3, background: colour } }).png().toBuffer()]), 'p.png');
+    for (const [k, v] of Object.entries({ alt: 'Packed sofa', caption: 'Packed sofa', gallery: '1' })) form.set(k, v);
+    const res = await call('/admin/media/upload', { method: 'POST', session: editor, body: form });
+    assert.equal(res.status, 201);
+    return res.body.id;
+  };
+  const a = await add('#ff0000');
+  const b = await add('#00ff00');
+  assert.deepEqual(await list(), [b, a, ...start]);
+  const move = (id, to, session = editor) => call(`/admin/media/${id}/move`, { method: 'POST', session, body: { to } });
+  assert.ok((await move(a, 'earlier')).status < 300);
+  assert.deepEqual(await list(), [a, b, ...start]);
+  assert.ok((await move(a, 'earlier')).status < 300);
+  assert.deepEqual(await list(), [a, b, ...start]);
+  assert.equal((await move(a, 'sideways')).status, 400);
+  assert.equal((await move(a, 'later', ops)).status, 403);
+  assert.equal((await call(`/admin/media/${a}`, { method: 'DELETE', session: editor })).status, 409);
+  assert.equal((await call(`/admin/media/${a}`, { method: 'PATCH', session: editor, body: { gallery: '0' } })).status, 200);
+  assert.equal((await call(`/admin/media/${b}?force=true`, { method: 'DELETE', session: editor })).status, 204);
+  assert.deepEqual(await list(), start);
+  // Loading the text again must not bring deleted photos back.
+  for (const id of start) await call(`/admin/media/${id}?force=true`, { method: 'DELETE', session: editor });
+  cli('seed');
+  assert.deepEqual(await list(), []);
+});
+
 test('services are public only once published', async () => {
   assert.equal((await call('/services/home-shifting')).status, 404);
   cli('service', 'publish', 'home-shifting');

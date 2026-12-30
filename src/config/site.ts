@@ -83,6 +83,20 @@ export const site: SiteConfig = {
   contentPages: comp.contentPages,
 };
 
+/** States and cities with their own page ('locations' in app/Config/Site.php). */
+export interface City { name: string; slug: string; state: string; stateSlug: string; href: string; office?: SiteConfig['branches'][number] }
+export interface State { name: string; slug: string; href: string; cities: City[]; office?: City }
+const slugOf = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+export const states: State[] = Object.entries(comp.locations as Record<string, string[]>).map(([name, list]) => {
+  const slug = slugOf(name);
+  const cities = list.map((city): City => ({ name: city, slug: slugOf(city), state: name, stateSlug: slug, href: `/city/${slugOf(city)}/`,
+    office: site.branches.find((b) => b.city.split(',')[0]!.trim() === city) }));
+  return { name, slug, href: `/branches/${slug}/`, cities, office: cities.find((c) => c.office) };
+});
+
+/** The city whose page this is, or '' on other pages. The quote forms start with it as "Moving from". */
+export const cityAt = (path: string) => states.flatMap((s) => s.cities).find((c) => c.href === path)?.name ?? '';
+
 /** An office on Google Maps. */
 export const mapLink = (address: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 

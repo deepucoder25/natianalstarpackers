@@ -46,6 +46,7 @@ class Dashboard extends Api
                 'reviews' => $count('reviews'),
                 'pendingReviews' => $count("reviews WHERE status = 'pending'"),
                 'media' => $count('media'),
+                'gallery' => $count('media WHERE gallery > 0'),
             ];
         }
 

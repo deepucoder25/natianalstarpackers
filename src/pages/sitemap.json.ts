@@ -1,15 +1,15 @@
 import type { APIRoute } from 'astro';
 import { getServices } from '../lib/api';
-import { site as config } from '../config/site';
+import { site as config, states } from '../config/site';
 import { assets } from '../lib/assets';
 
-// The fixed part of the sitemap. The backend adds blog posts and reviews and serves /sitemap.xml.
+// The fixed part of the sitemap. The backend adds blog posts, the photo gallery and reviews and serves /sitemap.xml.
 
 export const GET: APIRoute = async ({ site }) => {
   const services = await getServices();
   const urls: [string, string?][] = [
     ['/'], ['/about-us/'], ['/contact-us/'], ['/branches/'],
-    ...(assets.gallery.length ? [['/gallery/'] as [string]] : []),
+    ...states.flatMap((s): [string][] => [[s.href], ...s.cities.map((c): [string] => [c.href])]),
     ...(assets.videos.length || config.youtubeVideos.length ? [['/video-gallery/'] as [string]] : []),
     ...config.contentPages.map((p): [string] => [`/${p}/`]),
     ...(services.length ? [['/services/'] as [string]] : []),

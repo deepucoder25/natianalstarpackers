@@ -1,0 +1,38 @@
+---
+// One card per state on /branches/: a coloured top with the name, then buttons for the first cities and one for the whole state.
+import { states } from '../../config/site';
+import Icon from '../Template/Icon.astro';
+const SHOWN = 8;
+---
+<section class="wrap st" aria-labelledby="st-title">
+  <h2 id="st-title" class="h-sec">Choose your <em>state</em></h2>
+  <ul class="st-list">{states.map((s) => (
+    <li class="st-card">
+      <a class="st-top on-blue" href={s.href}>
+        <span><h3>{s.name}</h3>{s.office && <small><Icon name="building" size={18} />Office in {s.office.name}</small>}</span>
+        <span class="st-count"><b>{s.cities.length}</b>cities</span>
+      </a>
+      <ul class="st-cities">
+        {s.cities.slice(0, SHOWN).map((c) => <li><a href={c.href}>{c.name}</a></li>)}
+        <li><a class="st-all" href={s.href} aria-label={`See all cities in ${s.name}`}>See all<Icon name="arrow" size={17} /></a></li>
+      </ul>
+    </li>
+  ))}</ul>
+</section>
+<style>
+  .st { padding-top: clamp(4rem, 8vw, 7rem); }
+  .st-list { display: grid; gap: 1.5rem; margin-top: 2rem; }
+  .st-card { --c: var(--color-brand-600); --tint: var(--color-brand-50); overflow: hidden; border-radius: 1.75rem; background: #fff; box-shadow: 0 0 0 1px var(--color-line), 0 26px 46px -30px rgb(1 27 78 / .6); }
+  .st-card:nth-child(even) { --c: #c40707; --tint: #fff0f0; }
+  .st-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.5rem 1.6rem 2.6rem; background: var(--c); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 1.6rem), 0 100%); color: #fff; }
+  h3 { color: #fff; font-size: clamp(2.4rem, 2rem + 1.6vw, 3.3rem); font-weight: 700; font-style: italic; line-height: 1; }
+  small { display: flex; align-items: center; gap: .45rem; margin-top: .7rem; font-size: 1.08rem; font-weight: 600; }
+  .st-count { display: grid; place-content: center; justify-items: center; flex: none; width: 5.6rem; height: 5.6rem; border-radius: 50%; background: #fff; color: var(--c); font-weight: 650; line-height: 1.1; transition: scale .25s; }
+  .st-count b { font-family: var(--font-head); font-size: 2.1rem; font-weight: 700; font-style: italic; line-height: 1; }
+  .st-top:hover .st-count { scale: 1.07; }
+  .st-cities { display: flex; flex-wrap: wrap; gap: .6rem; padding: 1.1rem 1.6rem 1.7rem; }
+  .st-cities a { display: flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: .35rem 1rem; border-radius: .8rem; background: var(--tint); color: var(--color-ink); font-weight: 650; transition: background-color .2s, color .2s; }
+  .st-cities a:is(:hover, :focus-visible), .st-cities .st-all { background: var(--c); color: #fff; }
+  .st-cities .st-all:hover { background: var(--color-navy); }
+  @media (min-width: 60rem) { .st-list { grid-template-columns: repeat(2, 1fr); } }
+</style>

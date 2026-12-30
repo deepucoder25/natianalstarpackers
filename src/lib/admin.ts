@@ -92,6 +92,7 @@ const ICONS = {
   brand: '<path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/>',
   blog: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/>',
   media: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',
+  gallery: '<rect x="7" y="3" width="14" height="13" rx="2"/><path d="M7 14l4-4 3 3 3-3 4 4M3 8v11a2 2 0 0 0 2 2h12"/>',
   reviews: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
   dashboard: '<rect x="3" y="3" width="8" height="10" rx="2"/><rect x="13" y="3" width="8" height="6" rx="2"/><rect x="13" y="11" width="8" height="10" rx="2"/><rect x="3" y="15" width="8" height="6" rx="2"/>',
@@ -536,6 +537,68 @@ async function media() {
   );
 }
 
+/* ---------- Gallery page ---------- */
+const PHOTO_TYPES = 'image/jpeg,image/png,image/webp';
+/** Adds one or more photos. They stand at the front of the gallery page at once. */
+function addPhotos() {
+  const files = h('input', { id: 'gallery-files', type: 'file', class: 'field', accept: PHOTO_TYPES, multiple: true, required: true });
+  openModal(['Add photos to the gallery'], [form([
+    h('div', { class: 'wide' }, h('label', { class: 'label', for: 'gallery-files' }, 'Photos (JPEG, PNG or WebP, up to 8 MB each)'), files),
+    { name: 'caption', label: 'What do the photos show? (written under the photo)', required: true, max: 200, wide: true, placeholder: 'Example: Sofa packed for a move to Delhi' },
+  ], 'Add to gallery', async (f) => {
+    const list = [...files.files!];
+    let added = 0;
+    try {
+      // One after the other, the last first, so they appear in the order they were chosen.
+      for (const file of list.reverse()) {
+        const data = new FormData();
+        for (const [key, value] of Object.entries({ file, alt: f.caption!, caption: f.caption!, gallery: '1' })) data.append(key, value);
+        try { await api('/admin/media/upload', 'POST', data); } catch (e) { throw new Error(`${file.name}: ${(e as Error).message}`); }
+        added++;
+      }
+      notify(added === 1 ? 'Photo added' : `${added} photos added`);
+      await finished();
+    } finally {
+      // After a failure part of the way, the list must still show what did arrive.
+      if (added && added < list.length) listChanged = true;
+    }
+  })]);
+}
+
+function galleryPhoto(m: any, at: number, total: number) {
+  const others = m.usedBy.filter((name: string) => name !== 'Photo gallery');
+  const move = (to: string) => run(async () => { await api(`/admin/media/${m.id}/move`, 'POST', { to }); await finished(); });
+  openModal(['Gallery photo'], [
+    h('img', { class: 'preview', src: thumb(m.filename), alt: m.alt }),
+    form([{ name: 'caption', label: 'Text under the photo', value: m.caption || m.alt, required: true, max: 200, wide: true }],
+      'Save', async (f) => { await api(`/admin/media/${m.id}`, 'PATCH', { alt: f.caption, caption: f.caption }); notify('Saved'); await finished(); }),
+    actions(
+      at > 0 && button('‹ Show earlier', move('earlier'), 'btn-light'),
+      at < total - 1 && button('Show later ›', move('later'), 'btn-light'),
+      button('Delete photo', run(async () => {
+        if (!confirm('Delete this photo from the gallery?')) return;
+        // A photo that an article also uses only leaves the gallery page.
+        if (others.length) await api(`/admin/media/${m.id}`, 'PATCH', { gallery: '0' });
+        else await api(`/admin/media/${m.id}?force=true`, 'DELETE');
+        notify(others.length ? `Removed from the gallery. Still used on: ${others.join(', ')}` : 'Photo deleted');
+        await finished();
+      }), 'btn-danger')),
+  ]);
+}
+
+async function gallery() {
+  const here = onThisTab();
+  const photos = (await api('/admin/media')).filter((m: any) => m.gallery > 0).sort((a: any, b: any) => b.gallery - a.gallery);
+  if (!here()) return;
+  refresh = gallery;
+  show(
+    bar('Gallery', photos.length, h('a', { class: 'btn btn-light', href: new URL('gallery/', SITE).href, target: '_blank', rel: 'noopener' }, 'See the page'), button('Add photos', addPhotos, '', 'plus')),
+    grid(photos.map((m: any, i: number) => keyed(tile(() => galleryPhoto(m, i, photos.length),
+      h('img', { class: 'cover', src: thumb(m.filename), alt: m.alt, loading: 'lazy' }),
+      h('small', { class: 'two' }, m.caption || m.alt)), [m, i, photos.length])), 'No photos yet. Press "Add photos".'),
+  );
+}
+
 /* ---------- Reviews ---------- */
 const reviewPayload = (r: any, status: string) => ({
   author: r.author, rating: Number(r.rating), body: r.body, source: r.source, reviewDate: r.review_date ?? r.reviewDate ?? '', status,
@@ -718,7 +781,7 @@ async function dashboard() {
       stat('bookings', 'Enquiries', d.bookings, `${d.newBookings} new`, 'bookings', 'blue'),
       stat('reviews', 'Reviews', d.reviews, `${d.pendingReviews} waiting`, 'reviews', 'amber'),
       stat('blog', 'Blog posts', d.posts, `${d.drafts} drafts`, 'blog', 'green'),
-      stat('media', 'Media', d.media, 'photos and videos', 'media', 'rose'),
+      stat('gallery', 'Gallery', d.gallery, 'photos on the page', 'gallery', 'rose'),
     ].filter(Boolean) as HTMLElement[]),
     d.days ? h('div', { class: 'adm-panels' },
       h('section', { class: 'adm-panel' }, h('h3', {}, 'Enquiries in the last 7 days'),
@@ -744,6 +807,7 @@ const MODULES: { id: Icon; label: string; roles: Role[]; open: () => Promise<unk
   { id: 'dashboard', label: 'Home', roles: ['owner', 'operations', 'editor'], open: () => dashboard() },
   { id: 'bookings', label: 'Enquiries', roles: ['owner', 'operations'], open: () => bookings() },
   { id: 'blog', label: 'Blog', roles: ['owner', 'editor'], open: () => blogs() },
+  { id: 'gallery', label: 'Gallery', roles: ['owner', 'editor'], open: () => gallery() },
   { id: 'media', label: 'Media', roles: ['owner', 'editor'], open: () => media() },
   { id: 'reviews', label: 'Reviews', roles: ['owner', 'editor'], open: () => reviews() },
   { id: 'settings', label: 'Settings', roles: ['owner', 'operations', 'editor'], open: () => settings() },

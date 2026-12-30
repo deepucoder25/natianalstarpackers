@@ -1,0 +1,18 @@
+---
+// Links to city pages: on a state page, and under a city page for the other cities of the state.
+import type { City } from '../../config/site';
+import Icon from '../Template/Icon.astro';
+interface Props { cities: City[] }
+---
+<ul>{Astro.props.cities.map((c) => (
+  <li><a href={c.href}><i><Icon name="pin" size={20} /></i><span>{c.name}</span><Icon name="arrow" size={18} /></a></li>
+))}</ul>
+<style>
+  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr)); gap: .9rem; }
+  a { display: flex; align-items: center; gap: .85rem; height: 100%; min-height: 4.4rem; padding: .75rem 1rem .75rem .8rem; border: 2px solid var(--color-line); border-radius: 1.1rem; background: #fff; color: var(--color-ink); font-size: 1.15rem; font-weight: 650; line-height: 1.2; transition: translate .2s, border-color .2s; }
+  a:is(:hover, :focus-visible) { translate: 0 -3px; border-color: var(--color-brand-600); color: var(--color-brand-600); }
+  i { display: grid; place-items: center; flex: none; width: 2.7rem; height: 2.7rem; border-radius: .8rem; background: var(--color-brand-50); color: var(--color-brand-600); }
+  a > :global(svg) { margin-left: auto; color: #7f95c6; }
+  @media (width < 40rem) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } a { gap: .6rem; min-height: 3.9rem; padding: .55rem .6rem; font-size: 1.05rem; } i { width: 2.2rem; height: 2.2rem; border-radius: .65rem; } a > :global(svg) { display: none; } }
+  @media (width < 23rem) { i { display: none; } a { padding-inline: .8rem; } }
+</style>

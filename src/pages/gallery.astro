@@ -3,26 +3,32 @@ import Layout from '../modules/Template/Layout.astro';
 import PageHero from '../modules/Template/PageHero.astro';
 import Picture from '../modules/Template/Picture.astro';
 import { site } from '../config/site';
-import { assets } from '../lib/assets';
+import type { Photo } from '../lib/assets';
 
 const title = 'Packing and Loading Photos';
 const crumbs = [{ name: 'Home', href: '/' }, { name: 'Gallery', href: '/gallery/' }];
-const photos = assets.gallery;
+// A template: the backend copies this one photo for each photo of the admin panel's Gallery tab, so changes need no rebuild.
+const file = `${import.meta.env.PUBLIC_API_URL || '/api/v1'}/media/file/__VP_FILE__`;
+const size = (name: string) => name as unknown as number;
+const photo: Photo = { slug: '', caption: '__VP_ALT__', variants: [
+  { src: `${file}-480.webp`, width: 480, height: 0 }, { src: `${file}-960.webp`, width: 960, height: 0 },
+  { src: `${file}.webp`, width: size('__VP_WIDTH__'), height: size('__VP_HEIGHT__') },
+] };
 ---
-<Layout title={`House Shifting and Packing Photos | ${site.name}`} crumbs={crumbs} noindex={photos.length === 0}
+<Layout title={`House Shifting and Packing Photos | ${site.name}`} crumbs={crumbs}
   description="Photos of packed sofas, cupboards, cartons and loading for house shifting. See how furniture is wrapped before it goes into the truck.">
   <PageHero title={title} crumbs={crumbs} intro="<p>Sofas, bed panels, cartons and a truck being loaded. Tap a photo to see it larger.</p>" />
   <photo-gallery class="wrap mt-10 block">
-    {photos.length === 0 && <p>Photos will be added here.</p>}
+    <Fragment set:html={'<!--if:empty-->'} /><p>Photos will be added here.</p><Fragment set:html={'<!--/if:empty-->'} />
     <ul class="gl">
-      {photos.map((p) => (
+      <Fragment set:html={'<!--repeat:photo-->'} />
         <li>
-          <a href={p.variants.at(-1)!.src} data-full data-caption={p.caption}>
-            <Picture photo={p} sizes="(min-width: 64rem) 26rem, (min-width: 40rem) 46vw, 92vw" />
-            <span>{p.caption}</span>
+          <a href={`${file}.webp`} data-full data-caption="__VP_CAPTION__">
+            <Picture photo={photo} sizes="(min-width: 64rem) 26rem, (min-width: 40rem) 46vw, 92vw" />
+            <span>__VP_CAPTION__</span>
           </a>
         </li>
-      ))}
+      <Fragment set:html={'<!--/repeat:photo-->'} />
     </ul>
     <dialog aria-label="Photo">
       <form method="dialog"><button>Close</button></form>

@@ -35,7 +35,7 @@ A new server starts with the page content and starter blog posts. Bookings and r
 
 ## If an address does not work
 
-The pages are plain files, but `/api/...`, `/blog/...`, `/reviews/` and `/sitemap.xml` must reach `index.php`.
+The pages are plain files, but `/api/...`, `/blog/...`, `/gallery/`, `/reviews/` and `/sitemap.xml` must reach `index.php`.
 Apache and LiteSpeed do this through `.htaccess`. On pure Nginx it depends on the host's settings, which FTP cannot change.
 If `/api/v1/health` shows the server's own "404", ask the host to add: `try_files $uri $uri/ /index.php?$args;`
 
@@ -43,7 +43,7 @@ If `/api/v1/health` shows the server's own "404", ask the host to add: `try_file
 
 `npm run build`, then upload the contents of `release/` again. `config.local.php` (made by the setup page), the database and uploaded pictures are not in `release/`, so they are not overwritten.
 
-Posts and reviews added in the admin panel appear on `/blog/` and `/reviews/` at once. The blog cards on the home page are fixed at build time, from the data on your computer.
+Posts, gallery photos and reviews added in the admin panel appear on `/blog/`, `/gallery/` and `/reviews/` at once. The blog cards on the home page are fixed at build time, from the data on your computer.
 
 ## Backup and restore
 

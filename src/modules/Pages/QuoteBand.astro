@@ -1,0 +1,17 @@
+---
+// A full-width strip in the middle of a page that opens the quote dialog.
+import Icon from '../Template/Icon.astro';
+import { site } from '../../config/site';
+interface Props { title: string; text: string }
+const { title, text } = Astro.props;
+---
+<div class="qb"><div class="wrap">
+  <div><p class="qb-t">{title}</p><p>{text}</p></div>
+  <div class="qb-b"><a class="btn btn-accent" href="/contact-us/" data-quote>Get a quote<Icon name="arrow" size={18} /></a>{site.phone && <a class="btn btn-light" href={`tel:${site.phoneIntl}`}><Icon name="phone" size={18} />{site.phone}</a>}</div>
+</div></div>
+<style>
+  .qb { padding-block: 2.25rem; border-block: 1px solid #f7c9c9; background: #fff1f1; text-align: center; }
+  .qb-t { color: var(--color-ink); font-family: var(--font-head); font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.2rem); font-weight: 700; font-style: italic; line-height: 1.2; }
+  .qb-t + p { margin-top: .4rem; font-size: 1.1rem; }
+  .qb-b { display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem; margin-top: 1.25rem; }
+</style>

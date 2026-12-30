@@ -1,16 +1,18 @@
 ---
-import { site, whatsappLink } from '../../config/site';
+import { site, states, whatsappLink } from '../../config/site';
 import { assets } from '../../lib/assets';
 import { getServices } from '../../lib/api';
 import Icon from './Icon.astro';
-import Thing from '../Art/Thing.astro';
 const logo = assets.logo?.[0];
 const path = Astro.url.pathname;
 const services = await getServices().catch(() => []);
-const active = (href: string) => (path.startsWith(href) ? 'page' : undefined);
+// City pages belong to Branches.
+const active = (href: string) => (path.startsWith(href) || (href === '/branches/' && path.startsWith('/city/')) ? 'page' : undefined);
+const here = states.find((s) => path === s.href || s.cities.some((c) => path === c.href));
+const hasDrop = (href: string) => (href === '/services/' && services.length > 0) || (href === '/branches/' && states.length > 0);
 // The phone menu: every page with its own icon.
 const ICON = { '/': 'home', '/about-us/': 'people', '/services/': 'boxes', '/how-it-works/': 'route', '/gallery/': 'image', '/blog/': 'pen', '/contact-us/': 'mail', '/branches/': 'building' } as const;
-const menu = [{ label: 'Home', href: '/' }, ...site.nav, { label: 'Branches', href: '/branches/' }]
+const menu = [{ label: 'Home', href: '/' }, ...site.nav]
   .map((n) => ({ ...n, icon: ICON[n.href as keyof typeof ICON] ?? 'star', now: n.href === '/' ? (path === '/' ? 'page' as const : undefined) : active(n.href) }));
 ---
 
@@ -23,10 +25,17 @@ const menu = [{ label: 'Home', href: '/' }, ...site.nav, { label: 'Branches', hr
     <nav aria-label="Main" class="hd-nav">
       {site.nav.map((n) => (
         <div class="hd-item">
-          <a href={n.href} aria-current={active(n.href)}>{n.label}{n.href === '/services/' && services.length > 0 && <Icon name="down" size={15} />}</a>
+          <a href={n.href} aria-current={active(n.href)}>{n.label}{hasDrop(n.href) && <Icon name="down" size={15} />}</a>
           {n.href === '/services/' && services.length > 0 && (
             <div class="hd-drop">
-              <ul>{services.map((s) => <li><a href={`/services/${s.slug}/`} aria-current={active(`/services/${s.slug}/`)}><b>{s.name}</b><small>{s.summary}</small></a></li>)}</ul>
+              <ul>{services.map((s) => <li><a href={`/services/${s.slug}/`} aria-current={active(`/services/${s.slug}/`)}>{s.name}</a></li>)}</ul>
+            </div>
+          )}
+          {n.href === '/branches/' && states.length > 0 && (
+            <div class="hd-drop">
+              <ul>
+                {states.map((s) => <li><a href={s.href} aria-current={here === s ? 'page' : undefined}>{s.name}</a></li>)}
+              </ul>
             </div>
           )}
         </div>
@@ -52,8 +61,16 @@ const menu = [{ label: 'Home', href: '/' }, ...site.nav, { label: 'Branches', hr
             <details open={path.startsWith('/services/')}>
               <summary class="sm-row" data-now={n.now}><i><Icon name={n.icon} size={21} /></i>{n.label}<Icon name="down" size={20} /></summary>
               <ul class="sm-services">
-                {services.map((s) => <li><a href={`/services/${s.slug}/`} aria-current={active(`/services/${s.slug}/`)}><Thing name={s.slug} size={30} />{s.name}</a></li>)}
+                {services.map((s) => <li><a href={`/services/${s.slug}/`} aria-current={active(`/services/${s.slug}/`)}>{s.name}</a></li>)}
                 <li class="sm-all"><a href="/services/" aria-current={path === '/services/' ? 'page' : undefined}>See all services<Icon name="arrow" size={18} /></a></li>
+              </ul>
+            </details>
+          ) : n.href === '/branches/' && states.length > 0 ? (
+            <details open={!!n.now}>
+              <summary class="sm-row" data-now={n.now}><i><Icon name={n.icon} size={21} /></i>{n.label}<Icon name="down" size={20} /></summary>
+              <ul class="sm-services">
+                {states.map((s) => <li><a href={s.href} aria-current={here === s ? 'page' : undefined}><Icon name="pin" size={22} />{s.name}</a></li>)}
+                <li class="sm-all"><a href="/branches/" aria-current={path === '/branches/' ? 'page' : undefined}>See all branches<Icon name="arrow" size={18} /></a></li>
               </ul>
             </details>
           ) : <a class="sm-row" href={n.href} aria-current={n.now}><i><Icon name={n.icon} size={21} /></i>{n.label}<Icon name="arrow" size={18} /></a>}
@@ -91,14 +108,14 @@ const menu = [{ label: 'Home', href: '/' }, ...site.nav, { label: 'Branches', hr
     .hd-item > a { display: flex; align-items: center; gap: .2rem; margin-block: .7rem; padding: .45rem .72rem; border-radius: .8rem; color: var(--color-ink); font-weight: 600; white-space: nowrap; transition: background-color .2s, color .2s; }
     .hd-item > a:hover { background: var(--color-brand-50); color: var(--color-brand-600); }
     .hd-item > a[aria-current] { background: var(--color-brand-600); color: #fff; }
-    .hd-drop { position: absolute; left: 50%; top: calc(100% - .5rem); width: 40rem; padding-top: .9rem; translate: -45% 14px; opacity: 0; visibility: hidden; transition: opacity .2s, translate .25s, visibility .2s; }
-    .hd-item:hover .hd-drop, .hd-item:focus-within .hd-drop { opacity: 1; visibility: visible; translate: -45% 0; }
-    .hd-drop ul { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; padding: .9rem; border-radius: 1.5rem; background: #fff; box-shadow: 0 34px 70px -20px rgb(1 27 78 / .6); }
-    .hd-drop a { display: block; height: 100%; padding: .65rem .9rem; border-radius: 1rem; line-height: 1.3; }
-    .hd-drop b { display: block; color: var(--color-ink); font-weight: 700; } .hd-drop small { display: block; color: var(--color-ink-500); font-size: .92rem; }
-    .hd-drop a:hover, .hd-drop a[aria-current] { background: var(--color-brand-50); } .hd-drop a:hover b { color: var(--color-brand-600); }
+    .hd-drop { position: absolute; left: 50%; top: calc(100% - .5rem); width: max-content; min-width: 7rem; padding-top: .9rem; translate: -50% 14px; opacity: 0; visibility: hidden; transition: opacity .2s, translate .25s, visibility .2s; }
+    .hd-item:is(:hover, :focus-within) .hd-drop { opacity: 1; visibility: visible; translate: -50% 0; }
+    .hd-drop ul { display: grid; gap: .15rem; padding: .5rem; border-radius: 1.1rem; background: #fff; box-shadow: 0 34px 70px -20px rgb(1 27 78 / .6); }
+    .hd-drop a { display: block; padding: .5rem .8rem; border-radius: .75rem; color: var(--color-ink); font-weight: 700; line-height: 1.3; }
+    .hd-drop a:is(:hover, [aria-current]) { background: var(--color-brand-50); color: var(--color-brand-600); }
   }
-  @media (min-width: 78rem) {
+  @media (64rem <= width < 68rem) { .hd-item > a { padding-inline: .45rem; } }
+  @media (min-width: 81rem) {
     .hd-phone { display: flex; align-items: center; gap: .6rem; color: var(--color-brand-600); font-size: 1.15rem; font-weight: 750; line-height: 1.15; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .hd-phone i { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--color-brand-600); color: #fff; }
     .hd-phone small { display: block; color: var(--color-ink-500); font-size: .9rem; font-weight: 500; }
@@ -133,12 +150,11 @@ const menu = [{ label: 'Home', href: '/' }, ...site.nav, { label: 'Branches', hr
   .sm details[open]::details-content { block-size: auto; }
   .sm-services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; padding: .35rem 0 .8rem; }
   .sm-services a { display: flex; align-items: center; gap: .6rem; height: 100%; min-height: 3rem; padding: .45rem .6rem; border-radius: .8rem; background: var(--color-brand-50); font-weight: 600; line-height: 1.15; }
-  .sm-services .thing { flex: none; }
   .sm-services a:hover, .sm-services a[aria-current] { background: #dbe7fc; color: var(--color-brand-600); }
   .sm-services .sm-all { grid-column: 1 / -1; } .sm-services .sm-all a { justify-content: center; background: none; color: var(--color-brand-600); font-weight: 700; min-height: 2.6rem; }
   .sm-actions { display: grid; grid-template-columns: auto auto 1fr; gap: .5rem; padding: .8rem .8rem 1.1rem; border-top: 1px solid #e3eaf7; }
   .sm-actions .btn { min-height: 3.1rem; padding-inline: .85rem; font-size: 1.05rem; white-space: nowrap; }
-  @media (width < 24rem) { .sm-actions { gap: .35rem; padding-inline: .6rem; } .sm-actions .btn { padding-inline: .55rem; gap: .3rem; font-size: .92rem; } .sm-services a { gap: .4rem; padding-inline: .45rem; font-size: .92rem; } .sm-services .thing { width: 1.6rem; height: 1.6rem; } }
+  @media (width < 24rem) { .sm-actions { gap: .35rem; padding-inline: .6rem; } .sm-actions .btn { padding-inline: .55rem; gap: .3rem; font-size: .92rem; } .sm-services a { gap: .4rem; padding-inline: .45rem; font-size: .92rem; } }
   @media (height < 42rem) { .sm-row { min-height: 2.95rem; } .sm-row > i { width: 2.2rem; height: 2.2rem; } }
   html:has(#side-menu:popover-open) { overflow: hidden; }
   @media (min-width: 64rem) { .sm:popover-open { display: none; } }

@@ -56,6 +56,7 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         $routes->post('media/upload', '\Modules\Gallery\Controllers\Gallery::upload');
         $routes->post('media/video-link', '\Modules\Gallery\Controllers\Gallery::link');
         $routes->patch('media/(:num)', '\Modules\Gallery\Controllers\Gallery::edit/$1');
+        $routes->post('media/(:num)/move', '\Modules\Gallery\Controllers\Gallery::move/$1');
         $routes->delete('media/(:num)', '\Modules\Gallery\Controllers\Gallery::remove/$1');
     });
 });

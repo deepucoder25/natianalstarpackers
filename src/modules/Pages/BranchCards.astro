@@ -20,7 +20,7 @@ const tel = (phone: string) => `+91${phone.replace(/\D/g, '').slice(-10)}`;
   </section>
 )}
 <style>
-  .bc { padding-top: clamp(4rem, 8vw, 7rem); }
+  .bc { padding-block: clamp(4rem, 8vw, 7rem); }
   ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1.5rem; margin-top: 2rem; }
   li { display: flex; flex-direction: column; gap: .6rem; padding: 1.5rem; border: 2px solid var(--color-line); border-top: 10px solid var(--color-accent); border-radius: 1.5rem; background: #fff; box-shadow: 0 24px 40px -26px rgb(1 27 78 / .6); transition: translate .25s; }
   li:hover { translate: 0 -6px; }

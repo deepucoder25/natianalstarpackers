@@ -1,0 +1,55 @@
+---
+// One page per city: the opening of the home page with the path, then the text. The text is content/cities/<city>.md; the list of cities is in app/Config/Site.php ('locations').
+import Layout from '../../modules/Template/Layout.astro';
+import Hero from '../../modules/Home/Hero.astro';
+import CityText from '../../modules/Pages/CityText.astro';
+import CityList from '../../modules/Pages/CityList.astro';
+import Icon from '../../modules/Template/Icon.astro';
+import { states, mapLink, type City } from '../../config/site';
+import { need, type PageContent } from '../../lib/api';
+import { fillPage, absolute, businessLd, serviceLd, faqLd } from '../../lib/seo';
+import { assets, photo } from '../../lib/assets';
+
+export const getStaticPaths = () => states.flatMap((s) => s.cities).map((city, index) => ({ params: { city: city.slug }, props: { city, index } }));
+const { city, index } = Astro.props as { city: City; index: number };
+const page = fillPage(await need<PageContent>(`/pages/city-${city.slug}`));
+const state = states.find((s) => s.slug === city.stateSlug)!;
+const others = state.cities.filter((c) => c !== city);
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Branches', href: '/branches/' }, { name: state.name, href: state.href, plain: true }, { name: city.name, href: city.href }];
+// The picture shown when the page is shared; neighbouring cities get different ones.
+const pic = assets.gallery[index % assets.gallery.length];
+// Photos inside the text: neighbouring cities get different ones, and no photo comes twice on a page.
+const all = assets.gallery;
+const photos = [...new Set([0, 3, 6].map((step) => all[(index + step) % all.length]!))];
+const schema = [
+  businessLd(Astro.site),
+  { ...serviceLd(`Packers and movers in ${city.name}`, absolute(city.href, Astro.site), Astro.site, { '@type': 'City', name: city.name, containedInPlace: { '@type': 'State', name: city.state } }), description: page.metaDescription },
+  ...faqLd(page.faqs),
+];
+---
+<Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={schema} image={pic?.variants.at(-1)?.src}
+  preload={photo('packed-living-room-furniture-before-house-shifting')?.variants} preloadSizes="(min-width: 64rem) 36rem, 74vw">
+  <Hero title={page.title} city={city} crumbs={crumbs} intro={page.intro} />
+  <div class="wrap mt-12">
+    {city.office && (
+      <a class="cy-office" href={mapLink(city.office.address)} data-branch target="_blank" rel="noopener">
+        <i><Icon name="building" size={26} /></i>
+        <address><b>Our {city.name} office</b>{city.office.address}</address>
+        <span><Icon name="pin" size={18} />Directions</span>
+      </a>
+    )}
+    <CityText page={page} city={city.name} photos={photos} />
+  </div>
+  <nav class="wrap sec" aria-labelledby="oc-title">
+    <h2 id="oc-title" class="oc">Other cities in {state.name}</h2>
+    <CityList cities={others} />
+  </nav>
+</Layout>
+<style>
+  .cy-office { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1rem; margin-bottom: 2.5rem; padding: 1.2rem; border-radius: 1.4rem; background: var(--color-brand-50); }
+  .cy-office i { display: grid; place-items: center; flex: none; width: 3.2rem; height: 3.2rem; border-radius: 1rem; background: var(--color-accent); color: #fff; }
+  .cy-office address { flex: 1 1 14rem; font-style: normal; line-height: 1.45; }
+  .cy-office b { display: block; color: var(--color-ink); font-size: 1.2rem; }
+  .cy-office span { display: flex; align-items: center; gap: .35rem; color: var(--color-brand-600); font-weight: 700; } .cy-office:hover span { color: var(--color-accent-600); }
+  .oc { margin-bottom: 1.25rem; font-size: 2.2rem; font-weight: 700; font-style: italic; }
+</style>

@@ -1,13 +1,11 @@
 ---
 import Layout from '../../modules/Template/Layout.astro';
 import PageHero from '../../modules/Template/PageHero.astro';
-import Content from '../../modules/Template/Content.astro';
-import Thing from '../../modules/Art/Thing.astro';
-import BookingForm from '../../modules/Contacts/BookingForm.astro';
-import Icon from '../../modules/Template/Icon.astro';
+import PageText from '../../modules/Pages/PageText.astro';
+import QuoteBand from '../../modules/Pages/QuoteBand.astro';
 import { need, getServices, type PageContent } from '../../lib/api';
 import { fillPage, absolute, businessLd, serviceLd, faqLd } from '../../lib/seo';
-import { servicePhoto } from '../../lib/assets';
+import { servicePhoto, assets } from '../../lib/assets';
 
 export async function getStaticPaths() {
   return (await getServices()).map((s) => ({ params: { slug: s.slug } }));
@@ -18,38 +16,19 @@ const page = fillPage(service.page);
 const crumbs = [{ name: 'Home', href: '/' }, { name: 'Services', href: '/services/' }, { name: service.name, href: `/services/${slug}/` }];
 const all = await getServices();
 const at = all.findIndex((s) => s.slug === slug);
-// The next three services in the list, so every page links to different ones.
-const others = [1, 2, 3].map((n) => all[(at + n) % all.length]!).filter((s, i, list) => s.slug !== slug && list.indexOf(s) === i);
 const pic = servicePhoto(slug!, service.name);
+// Three photos for the row: the service's own first, then others that differ from page to page.
+// Car and bike have no photo of their own yet, and wrapped sofas would be wrong there, so they go without.
+const photos = !pic ? [] : [pic, ...assets.gallery.map((_, i) => assets.gallery[(i * 2 + at) % assets.gallery.length])].filter((p, i, list) => !!p && list.findIndex((q) => q?.slug === p.slug) === i).slice(0, 3) as NonNullable<typeof pic>[];
 const schema = [
   businessLd(Astro.site),
   { ...serviceLd(service.name, absolute(`/services/${slug}/`, Astro.site), Astro.site, { '@type': 'Country', name: 'India' }), description: page.metaDescription },
   ...faqLd(page.faqs),
 ];
 ---
-<Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={schema} image={pic?.variants.at(-1)?.src} preload={pic?.variants}>
-  <PageHero title={page.title} crumbs={crumbs} intro={page.intro} photo={pic} vehicle={pic ? undefined : slug!.includes('bike') ? 'bike' : 'car'} />
-  <div class="wrap mt-12 grid items-start gap-10 lg:grid-cols-[1fr_25rem] lg:gap-16">
-    <div class="min-w-0">
-      <Content page={page} faqTitle={`${service.name}: questions people ask`} />
-    </div>
-    <aside class="sticky-form rounded-3xl shadow-[0_0_0_1px_var(--color-line),0_24px_60px_-30px_rgb(1_27_78/.5)]"><BookingForm source="service" direct service={service.name} heading={`Quote for ${service.name.toLowerCase()}`} /></aside>
-  </div>
-  {others.length > 0 && (
-    <nav class="wrap nx" aria-labelledby="nx-title">
-      <h2 id="nx-title">Other services</h2>
-      <ul>{others.map((o) => <li><a href={`/services/${o.slug}/`}><Thing name={o.slug} size={72} /><b>{o.name}</b><span>{o.summary}</span><Icon name="arrow" size={24} /></a></li>)}</ul>
-    </nav>
-  )}
-  <div class="h-16 sm:h-24"></div>
+<Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={schema} image={pic?.variants.at(-1)?.src}>
+  <PageHero title={`${service.name} Across India`} crumbs={crumbs} intro={page.intro} />
+    <PageText page={page} photos={photos} faqTitle={`Questions about ${service.name.toLowerCase()}`}>
+      <QuoteBand title="Have your two addresses ready?" text={`Tell us the pickup and delivery places anywhere in India and we will send a written quote for ${service.name.toLowerCase()}.`} />
+    </PageText>
 </Layout>
-<style>
-  .nx { margin-top: 4.5rem; }
-  .nx h2 { font-size: 2.2rem; font-weight: 700; font-style: italic; }
-  .nx ul { display: grid; gap: 1.1rem; margin-top: 1.25rem; }
-  .nx a { position: relative; display: grid; gap: .35rem; height: 100%; align-content: start; padding: 1.5rem; border-radius: 1.75rem; background: var(--color-brand-50); transition: background-color .25s, color .25s, translate .3s; }
-  .nx b { color: var(--color-ink); font-family: var(--font-head); font-size: 1.5rem; font-weight: 600; line-height: 1.15; }
-  .nx a > :global(svg:last-child) { position: absolute; right: 1.5rem; top: 1.5rem; color: var(--color-accent); transition: translate .3s; }
-  .nx a:is(:hover, :focus-visible) { background: var(--color-sky); translate: 0 -5px; } .nx a:hover > :global(svg:last-child) { translate: .4rem 0; }
-  @media (min-width: 48rem) { .nx ul { grid-template-columns: repeat(3, 1fr); } }
-</style>

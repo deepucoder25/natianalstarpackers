@@ -1,5 +1,5 @@
-title: Branches
-metaTitle: Branches and Service Cities | {{company}}
-metaDescription: Choose your city and ask {{company}} for a house or office shifting quote. Pickups and deliveries are quoted across India, including smaller towns.
+title: Our Branches
+metaTitle: Branches in Assam and Bihar | {{company}}
+metaDescription: Offices of {{company}} in Guwahati, Assam and Saharsa, Bihar, and the cities we serve in both states. Choose your state to see its cities.
 ---
-Choose your city, tap it and send your moving date. The quote form opens with the city already filled in.
+We have two offices, one in Guwahati and one in Saharsa. Choose a state to see the cities we serve there.

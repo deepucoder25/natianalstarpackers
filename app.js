@@ -112,10 +112,10 @@ function assemble() {
   mkdirSync(join(app, 'templates'), { recursive: true });
   for (const [from, to] of [
     ['blog/index.html', 'blog-list.html'], ['blog/__VP_SLUG__/index.html', 'blog-post.html'],
-    ['reviews/index.html', 'reviews.html'], ['404.html', '404.html'], ['sitemap.json', 'sitemap.json'],
+    ['reviews/index.html', 'reviews.html'], ['gallery/index.html', 'gallery.html'], ['404.html', '404.html'], ['sitemap.json', 'sitemap.json'],
   ]) renameSync(join(release, from), join(app, 'templates', to));
   // An empty folder left behind would be served instead of the page.
-  for (const folder of ['blog/__VP_SLUG__', 'blog', 'reviews']) rmdirSync(join(release, folder));
+  for (const folder of ['blog/__VP_SLUG__', 'blog', 'reviews', 'gallery']) rmdirSync(join(release, folder));
 
   for (const folder of ['app', 'vendor', 'content']) cpSync(join(root, folder), join(app, folder), { recursive: true });
   for (const folder of ['cache', 'logs', 'session']) {

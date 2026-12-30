@@ -63,10 +63,21 @@ class Site extends BaseConfig
             ['city' => 'Saharsa, Bihar', 'address' => 'Naya Bazar, near Indian Petrol Pump, Saharsa, Bihar 852201'],
         ],
 
+        // States and cities with their own page: /branches/assam/, /city/guwahati/ ... They are listed in this order.
+        // To add a city: write its name here and its text in content/cities/<name>.md (small letters, "-" for a space),
+        // then run: php spark app seed, and npm run build. A new state also needs content/pages/location-<state>.md.
+        'locations' => [
+            'Assam' => ['Guwahati', 'Bongaigaon', 'Dhubri', 'Dibrugarh', 'Diphu', 'Goalpara', 'Jorhat', 'Karimganj', 'Lumding',
+                'Nagaon', 'North Lakhimpur', 'Silchar', 'Sivasagar', 'Tezpur', 'Tinsukia'],
+            'Bihar' => ['Saharsa', 'Patna', 'Begusarai', 'Bhagalpur', 'Darbhanga', 'Gaya', 'Katihar', 'Madhepura', 'Muzaffarpur',
+                'Purnia', 'Samastipur', 'Supaul'],
+        ],
+
         // Top menu
         'nav' => [
             ['label' => 'About us', 'href' => '/about-us/'],
             ['label' => 'Services', 'href' => '/services/'],
+            ['label' => 'Branches', 'href' => '/branches/'],
             ['label' => 'How it works', 'href' => '/how-it-works/'],
             ['label' => 'Gallery', 'href' => '/gallery/'],
             ['label' => 'Blog', 'href' => '/blog/'],
@@ -76,7 +87,6 @@ class Site extends BaseConfig
         'footerLinks' => [
             ['label' => 'Why choose us', 'href' => '/why-choose-us/'],
             ['label' => 'How it works', 'href' => '/how-it-works/'],
-            ['label' => 'Branches', 'href' => '/branches/'],
             ['label' => 'Reviews', 'href' => '/reviews/'],
             ['label' => 'Photo gallery', 'href' => '/gallery/'],
             ['label' => 'Blog', 'href' => '/blog/'],

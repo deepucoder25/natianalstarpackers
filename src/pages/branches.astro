@@ -1,20 +1,18 @@
 ---
-// Branches: office cards from app/Config/Site.php ('branches'), then the cities as four road signs.
-// While no office is saved there, only the cities are shown.
+// Branches: the states (each opens the list of its cities), then the offices.
+// States, cities and offices are in app/Config/Site.php ('locations' and 'branches').
 import Layout from '../modules/Template/Layout.astro';
 import PageHero from '../modules/Template/PageHero.astro';
+import StateCards from '../modules/Pages/StateCards.astro';
 import BranchCards from '../modules/Pages/BranchCards.astro';
-import CitySigns from '../modules/Pages/CitySigns.astro';
 import { need, type PageContent } from '../lib/api';
 import { fillPage } from '../lib/seo';
-import { photo } from '../lib/assets';
 
 const page = fillPage(await need<PageContent>('/pages/branches'));
-const crumbs = [{ name: 'Home', href: '/' }, { name: page.title, href: '/branches/' }];
-const pic = photo('movers-loading-wrapped-sofa-into-truck');
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Branches', href: '/branches/' }];
 ---
-<Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} preload={pic?.variants}>
-  <PageHero title={page.title} crumbs={crumbs} intro={page.intro} photo={pic} />
+<Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs}>
+  <PageHero title={page.title} crumbs={crumbs} intro={page.intro} />
+  <StateCards />
   <BranchCards />
-  <CitySigns />
 </Layout>

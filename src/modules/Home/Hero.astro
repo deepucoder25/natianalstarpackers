@@ -1,29 +1,35 @@
 ---
 // The opening section: the heading on a pale sky, a large parked truck with changing photos of real jobs on its side,
-// and the quote form below it, half on the picture and half on the white.
+// and the quote form below it, half on the picture and half on the white. City pages use it too, with the path,
+// the name of the city in large letters and on a sign over the truck, and places from its state in the background.
 import QuoteTicket from '../Contacts/QuoteTicket.astro';
 import Icon from '../Template/Icon.astro';
 import Picture from '../Template/Picture.astro';
+import RoutePath from '../Template/RoutePath.astro';
+import type { Crumb } from '../../lib/seo';
 import Skyline from '../Art/Skyline.astro';
+import StateSkyline from '../Art/StateSkyline.astro';
 import { photo } from '../../lib/assets';
-import { site, whatsappLink } from '../../config/site';
-interface Props { title: string; intro: string }
-const { title, intro } = Astro.props;
-// The last two words of the heading are red.
+import { site, whatsappLink, type City } from '../../config/site';
+interface Props { title: string; intro: string; crumbs?: Crumb[]; city?: City }
+const { title, intro, crumbs, city } = Astro.props;
+// The last two words of the heading are red; on a city page it is the name of the city.
 const words = title.split(' ');
+const before = city && title.endsWith(city.name) ? title.slice(0, -city.name.length).trim() : '';
 const jobs = [
   { label: 'Wrapped', pic: photo('packed-living-room-furniture-before-house-shifting') },
   { label: 'Boxed', pic: photo('packed-household-boxes-stacked-at-home') },
   { label: 'Loaded', pic: photo('movers-loading-wrapped-sofa-into-truck') },
 ].filter((j) => j.pic);
 ---
-<section class="hero">
+<section class:list={['hero', city && 'hero-city']} style={city && `--n:${city.name.length}`}>
   <div class="hero-top">
-  <div class="hero-sky" aria-hidden="true"><Skyline /></div>
-  <div class="hero-slab" aria-hidden="true"><Skyline /></div>
+  {['hero-sky', 'hero-slab'].map((part) => <div class={part} aria-hidden="true">{city ? <StateSkyline state={city.stateSlug} /> : <Skyline />}</div>)}
   <div class="wrap hero-in">
     <div class="hero-text">
-      <h1>{words.slice(0, -2).join(' ')} <em>{words.slice(-2).join(' ')}</em></h1>
+      {crumbs && <RoutePath crumbs={crumbs} line />}
+      {before ? <h1>{before} <em>{city!.name}<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14Q130-8 300 7 130 1 0 14z" fill="currentColor" /></svg></em></h1>
+        : <h1>{words.slice(0, -2).join(' ')} <em>{words.slice(-2).join(' ')}</em></h1>}
       <div class="hero-intro" set:html={intro} />
       <div class="hero-row">
         {site.phone && <a class="btn btn-accent" href={`tel:${site.phoneIntl}`}><Icon name="phone" />{site.phone}</a>}
@@ -46,6 +52,7 @@ const jobs = [
         {[112, 610, 706].map((x) => <g transform={`translate(${x} 436)`}><circle r="42" fill="#0a1226" /><circle r="25" fill="#cfdbf2" />
           <path d="M0-21l5.200 15h15.800L8.400 2.900l4.900 15.100L0 8.800-13.300 18l4.900-15.100L-21-6h15.800z" fill="#ed0c0c" /></g>)}
       </svg>
+      {city && <p class="hero-sign" aria-hidden="true"><Icon name="pin" /><span><b>{city.name}</b>{city.state}</span></p>}
       <p class="hero-motto slogan" aria-hidden="true">Move easy. Live happy.</p>
       <div class="hero-pics">{jobs.map((j, i) => <div class:list={[i === 0 && 'on']}><Picture photo={j.pic!} sizes="(min-width: 64rem) 36rem, 74vw" priority={i === 0} /></div>)}</div>
       <div class="hero-tabs" role="group" aria-label="Photos of our work">{jobs.map((j, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{j.label}</button>)}</div>
@@ -53,7 +60,7 @@ const jobs = [
   </div>
   </div>
   <div class="hero-foot">
-    <div class="wrap hero-form" id="enquiry"><QuoteTicket /></div>
+    <div class="wrap hero-form" id="enquiry"><QuoteTicket source={crumbs ? 'other' : 'home'} /></div>
   </div>
 </section>
 
@@ -111,6 +118,21 @@ const jobs = [
     .hero-row { margin-top: 1.1rem; }
     .hero-truck { width: min(100%, 40rem, clamp(18rem, 100svh - 24.5rem, 27rem) * 1.646); }
   }
+  /* City pages. --n is the number of letters in the name, so that long names get smaller letters and stay on one line. */
+  .hero-city { --room: 100vw - 2.5rem; --max: 3.9rem; }
+  .hero-city h1 { font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); }
+  .hero-city h1 em { position: relative; display: block; width: fit-content; margin-top: .1em; padding-bottom: .2em; font-size: min(var(--max), (var(--room)) / var(--n) / .57); }
+  .hero-city h1 svg { position: absolute; left: 0; bottom: 0; width: 100%; height: .2em; color: var(--color-brand-600); }
+  .hero-city .hero-slab { color: #3a7ae6; }
+  .hero-sign { position: absolute; z-index: 1; right: 73.5%; bottom: 82%; display: flex; align-items: center; gap: .45rem; padding: .4rem .8rem .4rem .45rem; border-radius: .9rem; background: #fff; box-shadow: 0 12px 24px -8px rgb(1 27 78 / .7); color: var(--color-ink-500); font-size: .92rem; line-height: 1.1; }
+  .hero-sign::after { content: ''; position: absolute; right: 1.6rem; top: calc(100% - 1px); border: solid transparent; border-width: .6rem .5rem 0; border-top-color: #fff; }
+  .hero-sign b { display: block; color: var(--color-ink); font-size: 1.12rem; font-weight: 750; white-space: nowrap; }
+  .hero-sign svg { box-sizing: content-box; padding: .4rem; border-radius: 50%; background: var(--color-accent); color: #fff; }
+  @media (width < 64rem) { .hero-city .hero-in { gap: 3.4rem; } .hero-sign { right: auto; left: 0; } .hero-sign::after { right: auto; left: 3.4rem; } }
+  /* On a phone the sign would cover the words on the truck, so it stands on a pole above the cab. */
+  @media (width < 40rem) { .hero-city .hero-in { gap: 4.9rem; } .hero-sign { bottom: calc(100% + .3rem); } .hero-sign::after { left: 21cqw; width: 4px; height: calc(13.4cqw + .4rem); border: 0; background: #fff; } }
+  @media (min-width: 64rem) { .hero-city { --room: 25rem; --max: min(4.3rem, 8.4svh); } }
+  @media (min-width: 78rem) { .hero-city { --room: 29rem; } }
   @media (prefers-reduced-motion: reduce) { .hero-pics > div { transition: none; } }
 </style>
 <script>

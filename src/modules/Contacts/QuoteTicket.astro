@@ -1,11 +1,15 @@
 ---
-// The large quote form of the home page, drawn like a transport ticket: a blue stub, a torn line and the fields.
+// The large quote form of the home page and the city pages, drawn like a transport ticket: a blue stub, a torn line and the fields.
 // It is sent by the <booking-form> script in BookingForm.astro, which every page has through QuoteModal.
-import { site, whatsappLink } from '../../config/site';
+import { site, cityAt, whatsappLink } from '../../config/site';
 import { getServices } from '../../lib/api';
 import Icon from '../Template/Icon.astro';
 import Thing from '../Art/Thing.astro';
+/** Which page the enquiry came from, as in BookingForm.astro. */
+interface Props { source?: 'home' | 'other' }
+const { source = 'home' } = Astro.props;
 const services = await getServices();
+const from = cityAt(Astro.url.pathname);
 ---
 <booking-form class="qt">
   <div class="qt-stub on-blue">
@@ -17,7 +21,7 @@ const services = await getServices();
     {site.phone && <a href={`tel:${site.phoneIntl}`}><Icon name="phone" size={22} /><span><small>Or call us</small>{site.phone}</span></a>}
   </div>
   <form method="post">
-    <input type="hidden" name="source" value="home" />
+    <input type="hidden" name="source" value={source} />
     <p class="absolute -left-[9999px]" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label></p>
     <noscript><p class="wide font-semibold">This form needs JavaScript. Please call {site.phone}.</p></noscript>
     <fieldset class="qt-services wide">
@@ -25,7 +29,7 @@ const services = await getServices();
       <div>{services.map((s, i) => <label><input type="radio" name="serviceType" value={s.name} checked={i === 0} /><Thing name={s.slug} size={38} /><span>{s.name}</span></label>)}</div>
     </fieldset>
     <div class="qt-route">
-      <div class="fl"><input class="field" id="qt-from" name="from" maxlength="80" placeholder="City or area" /><label for="qt-from">Moving from</label></div>
+      <div class="fl"><input class="field" id="qt-from" name="from" value={from || undefined} maxlength="80" placeholder="City or area" /><label for="qt-from">Moving from</label></div>
       <button type="button" data-swap aria-label="Swap the two places"><Icon name="swap" size={20} /></button>
       <div class="fl"><input class="field" id="qt-to" name="to" maxlength="80" placeholder="City or area" /><label for="qt-to">Moving to</label></div>
     </div>

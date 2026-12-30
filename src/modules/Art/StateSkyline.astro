@@ -1,0 +1,57 @@
+---
+// Like Skyline.astro, but with places from one state, for its city pages. A state that has no drawing yet gets the one of all India.
+// Assam: tea gardens on hills, a Kamakhya-style temple, a one-horned rhino, a steel bridge over the river and a country boat.
+// Bihar: the Mahabodhi temple, the Golghar, a lion pillar, brick steps like those at Nalanda and a long river bridge.
+import Skyline from './Skyline.astro';
+interface Props { state: string }
+const { state } = Astro.props;
+const bushes = (from: number, to: number, y: number, r: number) => {
+  let d = '';
+  for (let x = from; x < to; x += r * 1.7) d += `M${x} ${y}a${r} ${r * .8} 0 0 1 ${r * 2} 0z`;
+  return d;
+};
+const palm = (x: number, h: number) => `M${x - 3} 300l2-${h}h4l2 ${h}zM${x} ${300 - h}q-26-22-44 4 22-10 44-4q-22 4-28 28 14-20 28-28q22 4 28 28-14-20-28-28q26-22 44 4-22-10-44-4q-6-24-24-28 18 8 24 28q6-24 24-28-18 8-24 28z`;
+const known = state === 'assam' || state === 'bihar';
+---
+{!known ? <Skyline /> : (
+  <div class="sky-line" aria-hidden="true">
+    {[0, 1].map(() => (
+      <svg viewBox="0 0 1700 300" fill="currentColor" fill-rule="evenodd">
+        {state === 'assam' ? (
+          <Fragment>
+            <path d="M0 300V210q90-80 200-34 90-86 210-6 60-24 130 26v104zM1180 300v-70q80-70 180-20 100-90 210-10 70-30 130 10v90z" opacity=".5" />
+            <path d={bushes(0, 520, 300, 17) + bushes(14, 500, 279, 14) + bushes(30, 470, 261, 11)} fill-rule="nonzero" opacity=".85" />
+            <path d={palm(70, 170) + palm(118, 130)} fill-rule="nonzero" />
+            {/* The temple: a ribbed dome on a square base, two small domes beside it. */}
+            <path d="M560 300v-46h260v46zM574 254v-10h232v10zM628 244v-34h124v34zM622 210q-4-84 68-122 72 38 68 122zM684 88v-10h-6v-6h24v6h-6v10zM688 72V50h4v22zM692 52l22 8-22 8zM576 244v-20q0-26 24-36 24 10 24 36v20zM598 190v-14h4v14zM756 244v-20q0-26 24-36 24 10 24 36v20zM778 190v-14h4v14zM676 300v-30q14-18 28 0v30zM648 206q0-60 26-98-6 50-6 98zM732 206q0-60-26-98 6 50 6 98z" />
+            {/* The rhino. */}
+            <path d="M884 300v-34q-16-20-12-50 4-30 40-36 44-10 86 2 22-10 40 4l6-14 10 14q18 6 26 26l14 14 10-30q8 24 2 46 0 14-16 14-26 2-38-12-8 18-22 24l-2 32h-24l-4-34q-34 8-66 0l-4 34zM876 220q-10 14-8 36l-5 8q-5-30 8-52zM1064 202a4 4 0 1 0 8 0 4 4 0 1 0-8 0z" fill-rule="evenodd" />
+            <path d={bushes(850, 1130, 304, 9)} fill-rule="nonzero" opacity=".7" />
+            {/* The bridge and a boat. */}
+            <path d="M1190 236h510v9h-510zM1190 176h510v7h-510zM1262 245h22v55h-22zM1432 245h22v55h-22zM1602 245h22v55h-22z" />
+            <path d="M1190 240l42.500-60 42.500 60 42.500-60 42.500 60 42.500-60 42.500 60 42.500-60 42.500 60 42.500-60 42.500 60 42.500-60 42.500 60" fill="none" stroke="currentColor" stroke-width="6" />
+            <path d="M1320 278q50 16 104-4-12 24-34 24h-40q-20 0-30-20zM1344 280q4-22 28-22t28 20q-28 6-56 2z" opacity=".9" />
+          </Fragment>
+        ) : (
+          <Fragment>
+            <path d="M0 300v-30q120-40 260-14 160-34 330 6 190-34 380 0 170-36 360 0 190-30 370 4v34z" opacity=".5" />
+            <path d={palm(56, 160) + palm(1130, 150) + palm(1172, 112)} fill-rule="nonzero" />
+            {/* The Mahabodhi temple. */}
+            <path d="M130 300v-52h250v52h-104v-24q-21-26-42 0v24zM142 248v-12h226v12zM204 236l34-190h34l34 190zM238 42h34v-8h-34zM245 34q10-20 20 0zM253 20h4v-14h-4zM150 236l10-62h20l10 62zM162 172q8-16 16 0zM320 236l10-62h20l10 62zM332 172q8-16 16 0zM222 196h66v5h-66zM228 160h54v5h-54zM234 124h42v5h-42zM240 88h30v5h-30zM248 222h14v-16q-7-9-14 0z" />
+            {/* The Golghar, with its stairs winding up the side. */}
+            <path d="M470 300q-6-164 130-194 136 30 130 194zM590 108v-16h20v16zM572 300v-34q28-30 56 0v34z" />
+            <path d="M462 300h20q22-104 112-186l-8-10q-104 80-124 196z" opacity=".6" />
+            {/* A lion pillar. */}
+            <path d="M836 300l6-158h20l6 158zM826 300h52v-14h-52zM834 142h36v-8h-36zM840 134q-6-14 2-20h20q8 6 2 20zM838 112v-8h34v8zM842 104q-4-22 6-30 0-14 14-14 12 0 12 12 8 2 6 10l-10 2 2 20z" />
+            {/* Brick steps and walls. */}
+            <path d="M930 300v-28h22v-22h22v-22h22v-22h22v-22h52v116zM1018 184v-22h14v10h12v-10h14v22z" opacity=".85" />
+            {/* The river bridge. */}
+            <path d="M1220 220h480v12h-480zM1220 206h480v4h-480z" />
+            <path d="M1220 232q50 4 58 68h14q8-64 58-64t58 64h14q8-64 58-64t58 64h14q8-64 58-64t58 64h14q2-40 14-56v-12h-480z" />
+            <path d="M1234 206h3v14h-3zM1294 206h3v14h-3zM1354 206h3v14h-3zM1414 206h3v14h-3zM1474 206h3v14h-3zM1534 206h3v14h-3zM1594 206h3v14h-3zM1654 206h3v14h-3z" />
+          </Fragment>
+        )}
+      </svg>
+    ))}
+  </div>
+)}

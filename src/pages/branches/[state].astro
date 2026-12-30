@@ -1,0 +1,27 @@
+---
+// One page per state with links to its cities. The text is content/pages/location-<state>.md.
+import Layout from '../../modules/Template/Layout.astro';
+import PageHero from '../../modules/Template/PageHero.astro';
+import Content from '../../modules/Template/Content.astro';
+import CityList from '../../modules/Pages/CityList.astro';
+import { states, type State } from '../../config/site';
+import { need, type PageContent } from '../../lib/api';
+import { fillPage, absolute, faqLd } from '../../lib/seo';
+
+export const getStaticPaths = () => states.map((s) => ({ params: { state: s.slug }, props: { state: s } }));
+const { state } = Astro.props as { state: State };
+const page = fillPage(await need<PageContent>(`/pages/location-${state.slug}`));
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Branches', href: '/branches/' }, { name: state.name, href: state.href }];
+const schema = [
+  { '@type': 'ItemList', itemListElement: state.cities.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, url: absolute(c.href, Astro.site) })) },
+  ...faqLd(page.faqs),
+];
+---
+<Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={schema}>
+  <PageHero title={page.title} crumbs={crumbs} intro={page.intro} />
+  <section class="wrap sec" aria-labelledby="cl-title">
+    <h2 id="cl-title" class="h-sec">Cities in <em>{state.name}</em></h2>
+    <div class="mt-8"><CityList cities={state.cities} /></div>
+    <div class="mt-16"><Content page={page} /></div>
+  </section>
+</Layout>

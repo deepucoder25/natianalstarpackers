@@ -1,0 +1,47 @@
+---
+// The breadcrumb drawn as a route: it starts at the house (Home), follows a dashed line and ends at a red pin, the page you are on.
+// A stop marked "plain" is only text, without a link. Normally white on blue with the names under the stops. With "line" it is for a light background and, on computers, stands in one line.
+import type { Crumb } from '../../lib/seo';
+import Icon from './Icon.astro';
+interface Props { crumbs: Crumb[]; line?: boolean }
+const { crumbs, line = false } = Astro.props;
+const last = crumbs.length - 1;
+---
+<nav aria-label="Breadcrumb" class:list={['rp', line && 'rp-line']}>
+  <ol>{crumbs.map((c, i) => (
+    <li>{i < last && c.plain
+      ? <span><i></i><b>{c.name}</b></span>
+      : i < last
+      ? <a href={c.href}><i>{i === 0 && <Icon name="home" size={20} />}</i><b>{c.name}</b></a>
+      : <span aria-current="page"><i><Icon name="pin" size={22} /></i><b>{c.name}</b></span>}</li>
+  ))}</ol>
+</nav>
+<style is:global>
+  .rp { --dot: #fff; --in: var(--color-brand-600); --dash: #8db4f5; --ring: rgb(255 255 255 / .2); }
+  /* Every stop has the same width, so the dashed line runs from the middle of one to the middle of the next. */
+  .rp ol { display: flex; justify-content: center; }
+  .rp li { position: relative; flex: 0 1 9.5rem; min-width: 0; }
+  .rp li + li::before { content: ''; position: absolute; top: 1.2rem; left: calc(-50% + 1.45rem); right: calc(50% + 1.45rem); border-top: 3px dashed var(--dash); }
+  .rp li :is(a, span) { display: grid; justify-items: center; gap: .35rem; padding-inline: .25rem; font-size: 1.05rem; line-height: 1.2; text-align: center; }
+  .rp li i { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--dot); color: var(--in); transition: scale .2s; }
+  .rp li i:empty { width: 1.1rem; height: 1.1rem; margin: .7rem; border: 4px solid var(--dot); background: var(--in); }
+  .rp li [aria-current] i { background: var(--color-accent); color: #fff; box-shadow: 0 0 0 5px var(--ring); }
+  .rp li b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 100%; overflow: hidden; font-weight: 600; }
+  .rp li a:hover b { text-decoration: underline; text-underline-offset: 4px; } .rp li a:hover i { scale: 1.1; }
+  @media (width < 30rem) { .rp li :is(a, span) { font-size: 1rem; } }
+  @media (width < 23rem) { .rp li :is(a, span) { padding-inline: 0; font-size: .92rem; } }
+
+  .rp-line { --dot: var(--color-brand-600); --in: #fff; --dash: #6f97dd; --ring: rgb(237 12 12 / .16); margin-bottom: 1.1rem; color: var(--color-ink); }
+  @media (min-width: 64rem) {
+    .rp-line ol { justify-content: flex-start; }
+    .rp-line li { display: flex; align-items: center; flex: none; }
+    .rp-line li + li::before { position: static; width: clamp(.9rem, 2vw, 2rem); margin-inline: .45rem; }
+    .rp-line li :is(a, span) { display: flex; align-items: center; gap: .4rem; padding: 0; white-space: nowrap; }
+    .rp-line li i { width: 2.1rem; height: 2.1rem; } .rp-line li i:empty { width: .95rem; height: .95rem; margin: 0; }
+  }
+  /* Less room beside the truck: the little house alone stands for "Home". */
+  @media (64rem <= width < 78rem) {
+    .rp-line li:first-child b { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+    .rp-line li + li::before { width: .8rem; margin-inline: .35rem; }
+  }
+</style>

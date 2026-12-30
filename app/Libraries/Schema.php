@@ -33,7 +33,10 @@ final class Schema
      * Adds columns that older databases do not have yet. When you add a column to schema.sql later,
      * list it here too, so a site that is already live gets it: 'table' => ['column' => 'TYPE'].
      */
-    private const ADDED_COLUMNS = [];
+    private const ADDED_COLUMNS = [
+        // Place of a photo on the gallery page, the highest first. 0: not on that page.
+        'media' => ['gallery' => 'INTEGER NOT NULL DEFAULT 0'],
+    ];
 
     private static function upgrade(): bool
     {

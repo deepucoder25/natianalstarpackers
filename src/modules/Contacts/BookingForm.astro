@@ -1,7 +1,7 @@
 ---
 // The enquiry form. Sends to POST /api/v1/bookings; enquiries appear in the admin panel under Enquiries.
 // "Moving from" and "Moving to" are written into the first line of the message, so the database stays as it is.
-import { site, whatsappLink } from '../../config/site';
+import { site, cityAt, whatsappLink } from '../../config/site';
 import { getServices } from '../../lib/api';
 import Icon from '../Template/Icon.astro';
 
@@ -25,6 +25,7 @@ interface Props {
 const { source, heading = 'Get a moving quote', service, layout = 'short', chips, direct = false, uid } = Astro.props;
 const services = await getServices();
 const id = `f-${uid ?? source}`;
+const from = cityAt(Astro.url.pathname);
 const label = chips !== undefined && !service;
 ---
 <booking-form class:list={['bf block', `bf-${layout}`, label && 'bf-label']}>
@@ -33,7 +34,7 @@ const label = chips !== undefined && !service;
   <form method="post">
     <input type="hidden" name="source" value={source} />
     <p class="absolute -left-[9999px]" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label></p>
-    <div class="fl"><input class="field" id={`${id}-from`} name="from" maxlength="80" placeholder="City or area" />
+    <div class="fl"><input class="field" id={`${id}-from`} name="from" value={from || undefined} maxlength="80" placeholder="City or area" />
       <label for={`${id}-from`}>Moving from</label></div>
     <div class="fl"><input class="field" id={`${id}-to`} name="to" maxlength="80" placeholder="City or area" />
       <label for={`${id}-to`}>Moving to</label>

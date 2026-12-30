@@ -13,7 +13,10 @@ class Gallery extends Api
     private const VIDEO_LINK = '#^https://(www\.youtube\.com/watch\?v=[\w-]{6,20}|youtu\.be/[\w-]{6,20}|vimeo\.com/\d{5,15})$#';
     private const TYPES = ['webp' => 'image/webp', 'mp4' => 'video/mp4', 'webm' => 'video/webm'];
 
-    protected array $actionRoles = ['index' => ['editor'], 'upload' => ['editor'], 'link' => ['editor'], 'edit' => ['editor'], 'remove' => ['editor']];
+    /** The photos of the gallery page, in the order they are shown. */
+    public const PUBLIC_LIST = "SELECT filename, alt, caption, width, height FROM media WHERE kind = 'image' AND gallery > 0 ORDER BY gallery DESC, id DESC";
+
+    protected array $actionRoles = ['index' => ['editor'], 'upload' => ['editor'], 'link' => ['editor'], 'edit' => ['editor'], 'move' => ['editor'], 'remove' => ['editor']];
 
     /** Normally the web server sends uploads itself; this covers setups where it cannot. */
     public function file(string $name = '')
@@ -49,6 +52,7 @@ class Gallery extends Api
     {
         $in = $this->input();
         [$alt, $caption] = $this->meta($in);
+        $gallery = $in->choice('gallery', ['0', '1'], false) === '1';
         $in->done();
 
         $maxImage = (int) Vp::config('maxImageMb') * 1048576;
@@ -57,6 +61,10 @@ class Gallery extends Api
             ?? throw new ApiError(400, 'Choose a file to upload');
         $type = Files::sniff($file->getTempName())
             ?? throw new ApiError(400, 'Only JPEG, PNG, WebP, MP4 and WebM files are accepted');
+
+        if ($gallery && $type !== 'image') {
+            throw new ApiError(400, 'The photo gallery takes only JPEG, PNG and WebP pictures');
+        }
 
         $id = Vp::uuid();
         $width = $height = null;
@@ -84,6 +92,7 @@ class Gallery extends Api
         $mediaId = $this->db()->insert('media', [
             'kind' => $type === 'image' ? 'image' : 'video', 'filename' => $filename, 'alt' => $alt ?? '', 'caption' => $caption ?? '',
             'width' => $width, 'height' => $height, 'size_bytes' => $size, 'created_by' => $this->admin['id'], 'created_at' => Vp::now(),
+            'gallery' => $gallery ? $this->nextPlace() : 0,
         ]);
         $this->db()->audit($this->admin['id'], 'uploaded', 'media', $mediaId, ['filename' => $filename]);
 
@@ -110,9 +119,43 @@ class Gallery extends Api
     {
         $in = $this->input();
         [$alt, $caption] = $this->meta($in);
+        $gallery = $in->choice('gallery', ['0', '1'], false);
         $in->done();
-        $this->row((int) $id);
+        $media = $this->row((int) $id);
+        if ($gallery === '1' && $media['kind'] !== 'image') {
+            throw new ApiError(400, 'Only photos can be shown in the photo gallery');
+        }
+        if ($gallery !== null && ($gallery === '1') !== ($media['gallery'] > 0)) {
+            $this->db()->run('UPDATE media SET gallery = ? WHERE id = ?', $gallery === '1' ? $this->nextPlace() : 0, (int) $id);
+        }
         $this->db()->run('UPDATE media SET alt = IFNULL(?, alt), caption = IFNULL(?, caption) WHERE id = ?', $alt, $caption, (int) $id);
+
+        return $this->row((int) $id);
+    }
+
+    /** A new photo goes to the front of the gallery page. */
+    private function nextPlace(): int
+    {
+        return 1 + (int) $this->db()->get('SELECT MAX(gallery) AS n FROM media')['n'];
+    }
+
+    /** Changes places with the photo before or after it on the gallery page. */
+    public function move(string $id)
+    {
+        $in = $this->input();
+        $to = $in->choice('to', ['earlier', 'later']);
+        $in->done();
+        $media = $this->row((int) $id);
+        $db = $this->db();
+        $other = $media['gallery'] < 1 ? null : $db->get($to === 'earlier'
+            ? 'SELECT id, gallery FROM media WHERE gallery > ? ORDER BY gallery LIMIT 1'
+            : 'SELECT id, gallery FROM media WHERE gallery > 0 AND gallery < ? ORDER BY gallery DESC LIMIT 1', $media['gallery']);
+        if ($other) {
+            $db->tx(static function () use ($db, $media, $other): void {
+                $db->run('UPDATE media SET gallery = ? WHERE id = ?', $other['gallery'], $media['id']);
+                $db->run('UPDATE media SET gallery = ? WHERE id = ?', $media['gallery'], $other['id']);
+            });
+        }
 
         return $this->row((int) $id);
     }
@@ -138,6 +181,7 @@ class Gallery extends Api
         $like = '%' . ($media['filename'] ? explode('.', $media['filename'])[0] : $media['url']) . '%';
 
         return array_column([
+            ...($media['gallery'] > 0 ? [['title' => 'Photo gallery']] : []),
             ...$this->db()->all("SELECT title FROM blogs WHERE status = 'published' AND (featured_media_id = ? OR body_md LIKE ?)", $media['id'], $like),
             ...$this->db()->all("SELECT DISTINCT p.title FROM pages p JOIN page_sections s ON s.page_id = p.id
                 WHERE p.status = 'published' AND s.body_md LIKE ?", $like),

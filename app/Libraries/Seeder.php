@@ -79,7 +79,7 @@ final class Seeder
     }
 
     /** Puts a photo in the media library, in the same sizes as an upload from the admin panel. */
-    private static function cover(string $file, string $alt): int
+    private static function cover(string $file, string $alt, string $caption = '', int $gallery = 0): int
     {
         $id = Vp::uuid();
         $copies = ["{$id}.webp" => [1600, 100_000, 78]];
@@ -88,8 +88,39 @@ final class Seeder
         }
         $saved = Files::saveImage($file, $copies, "The photo {$file} could not be read");
 
-        return Db::instance()->insert('media', ['kind' => 'image', 'filename' => "{$id}.webp", 'alt' => $alt, 'caption' => '',
+        return Db::instance()->insert('media', ['kind' => 'image', 'filename' => "{$id}.webp", 'alt' => $alt, 'caption' => $caption, 'gallery' => $gallery,
             'width' => $saved['width'], 'height' => $saved['height'], 'size_bytes' => $saved['size'], 'created_at' => Vp::now()]);
+    }
+
+    /**
+     * Starter photos of the gallery page: content/gallery.json, from the prepared pictures in img/gallery.
+     * Added once. After that the page is changed only in the admin panel, so a photo deleted there stays away.
+     */
+    private static function gallery(string $content): void
+    {
+        $db = Db::instance();
+        $list = is_file("{$content}/gallery.json") ? json_decode(file_get_contents("{$content}/gallery.json"), true) : [];
+        if (! $list || $db->get("SELECT 1 FROM settings WHERE `key` = 'gallery_added'")) {
+            return;
+        }
+        $photos = [];
+        foreach ($list as $slug => $caption) {
+            foreach (['1280', '480'] as $width) {
+                if (is_file($file = FCPATH . "img/gallery/{$slug}-{$width}.webp")) {
+                    $photos[$file] = $caption;
+                    break;
+                }
+            }
+        }
+        // Before the first build the pictures are not there yet; the next run adds them.
+        if ($photos === []) {
+            return;
+        }
+        $place = count($photos);
+        foreach ($photos as $file => $caption) {
+            self::cover($file, $caption, $caption, $place--);
+        }
+        $db->insert('settings', ['key' => 'gallery_added', 'value' => '1', 'updated_at' => Vp::now()]);
     }
 
     /** Re-running refreshes page text from the files but keeps each draft or published choice. */
@@ -102,6 +133,13 @@ final class Seeder
             $pages = 0;
             foreach (glob("{$content}/pages/*.md") as $file) {
                 $key = basename($file, '.md');
+                self::dropPages('page_key', $key);
+                self::savePage($key, self::parsePage(file_get_contents($file)));
+                $pages++;
+            }
+            // City pages: content/cities/<city>.md. Which cities are shown is set in app/Config/Site.php ('locations').
+            foreach (glob("{$content}/cities/*.md") as $file) {
+                $key = 'city-' . basename($file, '.md');
                 self::dropPages('page_key', $key);
                 self::savePage($key, self::parsePage(file_get_contents($file)));
                 $pages++;
@@ -126,6 +164,7 @@ final class Seeder
                     'featured_media_id' => is_file($photo) ? self::cover($photo, $meta['imageAlt'] ?? $meta['title']) : null,
                     'status' => 'published', 'published_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
             }
+            self::gallery($content);
             // Services: content/services/<slug>.md, listed in the order of their "order:" header (then by file name).
             $services = [];
             foreach (glob("{$content}/services/*.md") as $file) {
