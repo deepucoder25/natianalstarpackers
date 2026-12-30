@@ -4,6 +4,7 @@ namespace Modules\Pages\Controllers;
 
 use App\Controllers\Api;
 use App\Libraries\ApiError;
+use App\Libraries\Content;
 use App\Libraries\Db;
 use App\Libraries\Maintenance;
 use App\Libraries\Schema;
@@ -18,6 +19,9 @@ use App\Libraries\Vp;
 class Install extends Api
 {
     protected array $limits = ['run' => [5, 600]];
+
+    /** Any other address sets up the built-in database by itself; here MySQL can still be chosen. */
+    protected bool $syncs = false;
 
     public function form()
     {
@@ -71,8 +75,10 @@ class Install extends Api
             Maintenance::import(json_decode(file_get_contents($file->getTempName()), true) ?: []);
         } else {
             Maintenance::checkPassword((string) $password);
-            Seeder::run();
-            Db::instance()->run("UPDATE services SET status = 'published'");
+            if (! Content::sync()) {
+                Seeder::run();
+                Db::instance()->run("UPDATE services SET status = 'published'");
+            }
             Maintenance::createAdmin((string) $username, $password, 'owner');
         }
 
@@ -83,8 +89,7 @@ class Install extends Api
     private function configure(array $database): void
     {
         $settings = $database['dbName'] === ''
-            // A name nobody can guess, in case the web server would hand out the file.
-            ? ['dbDriver' => 'sqlite', 'databasePath' => 'writable/' . bin2hex(random_bytes(16)) . '.sqlite']
+            ? Content::builtInDatabase()
             : ['dbDriver' => 'mysql'] + $database;
         Vp::save($settings);
 

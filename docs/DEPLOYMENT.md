@@ -21,17 +21,19 @@ Upload **everything inside** `release/` to the website folder, including `.htacc
 
 Safer, if the hosting lets you write one level above the website folder: upload `release/site-app` there (keep the name `site-app`). It is then out of reach from the web.
 
-## 4. Set up, once
+## 4. Content and the admin login
 
-No file needs editing on the server.
+At the first visit the server creates its own database and fills it with the content of the build. Blog, gallery and reviews work without any setup.
+
+For the admin panel on the server (enquiries from visitors arrive there), create a login once:
 
 1. Open `https://your-domain/api/v1/install`.
 2. Enter the setup key (the text in `deploy/setup-key.txt` on your computer).
-3. Enter the MySQL details from the hosting panel, or leave them empty to use the built-in database.
-4. Choose the admin username and password (12+ characters).
+3. Choose the admin username and password (12+ characters).
 
-If it says the folder is not writable, set `site-app` and `site-app/writable` to 755 or 775 in the FTP program.
-A new server starts with the page content and starter blog posts. Bookings and reviews from your computer are not copied.
+To use MySQL instead of the built-in database, open this page before any other page of the site and enter the MySQL details there.
+
+If pages still show an error, set `site-app` and `site-app/writable` to 755 or 775 in the FTP program. The reason is in `site-app/writable/logs`.
 
 ## If an address does not work
 
@@ -41,9 +43,20 @@ If `/api/v1/health` shows the server's own "404", ask the host to add: `try_file
 
 ## Updating
 
-`npm run build`, then upload the contents of `release/` again. `config.local.php` (made by the setup page), the database and uploaded pictures are not in `release/`, so they are not overwritten.
+1. Add posts, photos or reviews in the admin panel on your computer.
+2. `npm run build`
+3. Upload what is inside `update/` (only the changed files), or everything inside `release/`.
+4. `npm run uploaded`
 
-Posts, gallery photos and reviews added in the admin panel appear on `/blog/`, `/gallery/` and `/reviews/` at once. The blog cards on the home page are fixed at build time, from the data on your computer.
+`config.local.php` (made on the server), the database and uploaded pictures are not in `release/`, so they are not overwritten.
+
+What travels with a build: published posts, categories, the media library, approved reviews, redirects and the saved contact details. Not included: drafts, enquiries, admin logins and email addresses of reviewers.
+
+Only items you changed on your computer since the last upload are written on the server. Something you delete on your computer is deleted there too. Enquiries, visitor reviews and anything added in the admin panel of the server stay. If the same item was edited in both places, the edit from your computer wins.
+
+Always build on the computer that has the full content (`data/` and `storage/`), because these folders are not in git.
+
+Posts, gallery photos and reviews added in the admin panel of the server appear on `/blog/`, `/gallery/` and `/reviews/` at once. The blog cards on the home page are fixed at build time, from the data on your computer.
 
 ## Backup and restore
 

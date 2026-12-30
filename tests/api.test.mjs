@@ -2,7 +2,7 @@
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,8 +22,8 @@ const php = process.env.PHP_BIN ?? (existsSync('C:/xampp/php/php.exe') ? 'C:/xam
 const cli = (...args) => execFileSync(php, ['spark', 'app', ...args], { cwd: root, env, encoding: 'utf8', stdio: 'pipe' });
 
 const servers = [];
-async function serve(port, extra = {}) {
-  const child = spawn(php, ['-d', 'zend_extension=opcache', '-d', 'opcache.enable=1', '-d', 'opcache.enable_cli=1', '-S', `127.0.0.1:${port}`, '-t', 'public', 'public/index.php'], { cwd: root, env: { ...env, ...extra }, stdio: 'ignore' });
+async function serve(port, extra = {}, folder = 'public') {
+  const child = spawn(php, ['-d', 'zend_extension=opcache', '-d', 'opcache.enable=1', '-d', 'opcache.enable_cli=1', '-S', `127.0.0.1:${port}`, '-t', folder, join(folder, 'index.php')], { cwd: root, env: { ...env, ...extra }, stdio: 'ignore' });
   servers.push(child);
   const base = `http://127.0.0.1:${port}/api/v1`;
   for (const end = Date.now() + 60_000; Date.now() < end; ) {
@@ -298,6 +298,76 @@ test('the dashboard shows each role only its own numbers', async () => {
   assert.equal((await call('/admin/dashboard')).status, 401);
   const html = await call('/admin/blogs/render', { method: 'POST', session: owner, body: { body: '## Title <script>x</script>' } });
   assert.match(html.body.html, /<h2>Title &lt;script&gt;/);
+});
+
+test('content added on this computer reaches the server with an upload', { skip: env.DB_DRIVER === 'mysql' }, async () => {
+  const editor = await login('ed');
+  // A server as FTP leaves it: the files, no settings and no database.
+  const www = join(dir, 'www');
+  const app = join(www, 'site-app');
+  mkdirSync(join(app, 'writable', 'cache'), { recursive: true });
+  for (const folder of ['logs', 'session']) mkdirSync(join(app, 'writable', folder));
+  cpSync(join(root, 'public', 'index.php'), join(www, 'index.php'));
+  cpSync(join(root, 'app'), join(app, 'app'), { recursive: true });
+  symlinkSync(join(root, 'vendor'), join(app, 'vendor'), 'junction');
+  const upload = () => cli('content', www);
+
+  const photo = new FormData();
+  photo.set('file', new Blob([await sharp({ create: { width: 600, height: 400, channels: 3, background: '#0000ff' } }).png().toBuffer()]), 'p.png');
+  for (const [k, v] of Object.entries({ alt: 'Loaded truck', gallery: '1' })) photo.set(k, v);
+  const picture = (await call('/admin/media/upload', { method: 'POST', session: editor, body: photo })).body;
+  const post = async (body, id) => (await call(`/admin/blogs${id ? `/${id}` : ''}`, { method: id ? 'PUT' : 'POST', session: editor, body: { status: 'published', ...body } })).body;
+  const kept = await post({ title: 'Kept post', featuredMediaId: picture.id, body: `![x](http://localhost:4321/api/v1/media/file/${picture.filename}) <?php <b>` });
+  const gone = await post({ title: 'Removed post', body: 'Text' });
+  await post({ title: 'Secret draft', body: 'Text', status: 'draft' });
+  const review = { author: 'Asha', rating: 5, body: 'Good packing', source: 'Google', status: 'approved' };
+  assert.equal((await call('/admin/reviews', { method: 'POST', session: editor, body: review })).status, 201);
+  upload();
+  const data = readFileSync(join(app, 'content-data.php'), 'utf8');
+  assert.ok(data.startsWith('<?php exit; ?>') && !data.slice(14).includes('<'));
+  assert.ok(!/password|98765 ?43210|Secret draft|"email"/.test(data));
+
+  const clean = Object.fromEntries(['DATABASE_PATH', 'UPLOAD_DIR', 'BACKUP_DIR'].map((k) => [k, undefined]));
+  const url = await serve(3914, { ...clean, APP_PRODUCTION: '0', RATE_LIMIT_SCALE: '100' }, www);
+  const on = (path, options) => call(path, { ...options, url });
+  const titles = async () => (await on('/blogs?limit=100')).body.items.map((p) => p.title);
+  // Several first visitors at once.
+  const first = await Promise.all(Array.from({ length: 5 }, () => on('/blogs')));
+  assert.ok(first.every((r) => r.status === 200));
+  assert.deepEqual((await titles()).filter((t) => /post$/.test(t)).sort(), ['Kept post', 'Removed post']);
+  const shown = (await on('/blogs/kept-post')).body;
+  assert.equal(shown.image, picture.filename);
+  assert.ok(shown.html.includes(`src="/api/v1/media/file/${picture.filename}"`));
+  assert.equal((await fetch(`${url}/media/file/${picture.filename}`)).status, 200);
+  assert.ok((await on('/reviews')).body.some((r) => r.author === 'Asha'));
+
+  // Things that happen on the server stay when the next upload arrives.
+  const { databasePath } = JSON.parse(execFileSync(php, ['-r', 'echo json_encode(require $argv[1]);', join(app, 'config.local.php')], { encoding: 'utf8' }));
+  const { DatabaseSync } = await import('node:sqlite').catch(() => ({}));
+  const sql = (query) => { const d = new DatabaseSync(join(app, databasePath)); try { return d.prepare(query).all(); } finally { d.close(); } };
+  const direct = (query) => { const d = new DatabaseSync(join(app, databasePath)); d.exec(query); d.close(); };
+  assert.equal((await on('/bookings', { method: 'POST', body: enquiry({ phone: '9333333333' }) })).status, 201);
+  if (DatabaseSync) direct("INSERT INTO blogs (title, slug, body_md, status, published_at, created_at, updated_at) VALUES ('Server post', 'server-post', 'x', 'published', '2026-01-01', '2026-01-01', '2026-01-01'); UPDATE reviews SET body = 'Edited on the server' WHERE author = 'Asha'");
+
+  await post({ title: 'Kept post, edited', slug: 'kept-post', body: 'New text' }, kept.id);
+  await call(`/admin/blogs/${gone.id}`, { method: 'DELETE', session: editor });
+  await post({ title: 'Second post', body: 'Text' });
+  await call(`/admin/media/${picture.id}?force=true`, { method: 'DELETE', session: editor });
+  upload();
+  // Half an upload changes nothing.
+  const whole = readFileSync(join(app, 'content-data.php'));
+  writeFileSync(join(app, 'content-data.php'), whole.subarray(0, whole.length / 2));
+  assert.ok((await titles()).includes('Removed post'));
+  writeFileSync(join(app, 'content-data.php'), whole);
+  const after = await titles();
+  assert.ok(after.includes('Kept post, edited') && after.includes('Second post') && !after.includes('Removed post'));
+  assert.equal((await fetch(`${url}/media/file/${picture.filename}`)).status, 404);
+  if (DatabaseSync) {
+    assert.ok(after.includes('Server post'));
+    assert.equal((await on('/reviews')).body.find((r) => r.author === 'Asha').body, 'Edited on the server');
+    assert.equal(sql('SELECT * FROM bookings').length, 1);
+    assert.equal(sql('SELECT * FROM admins').length, 0);
+  }
 });
 
 test('backup can be restored', async () => {

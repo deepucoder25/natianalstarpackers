@@ -67,6 +67,10 @@ async function writeSiteDetails() {
   const saved = await fetch(new URL('api/v1/site', url.href.replace(/\/?$/, '/')), { signal: AbortSignal.timeout(15000) })
     .then((r) => (r.ok ? r.json() : null), () => null);
   if (!saved) return console.log('Could not read the details saved in the live admin panel; app/Config/Site.php is used.');
+  useSaved(saved);
+}
+
+function useSaved(saved) {
   const file = join(root, 'src', 'generated', 'site.json');
   const comp = JSON.parse(readFileSync(file, 'utf8'));
   for (const key of ['phone', 'whatsapp', 'mail', 'address', 'social']) if (saved[key] !== undefined) comp[key] = saved[key];
@@ -91,6 +95,8 @@ async function build() {
       if (!up) await new Promise((r) => setTimeout(r, 500));
     }
     if (!up) throw new Error(`The PHP API did not start. Check that PHP 8.2+ is at "${php}" and port ${port} is free.`);
+    // Details saved in the admin panel on this computer go to the server with this build, so they count most.
+    useSaved(await fetch(`${url}/site`).then((r) => r.json()));
     // On the server the website and API share one address, so browsers use a path, not a host name.
     run('npm run assets && npx astro build', root, { ...process.env, SITE_URL: siteUrl().href, API_URL: url, PUBLIC_API_URL: '/api/v1', INTERNAL_API_KEY: key });
   } finally {
@@ -99,28 +105,11 @@ async function build() {
   assemble();
 }
 
-// The built pages show some pictures from the media library of this computer, such as the blog cards on the home page.
-// They go along, because the server has its own library with other file names.
-function copyUploads() {
-  const names = new Set();
-  for (const entry of readdirSync(release, { withFileTypes: true, recursive: true })) {
-    if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
-    for (const [, name] of readFileSync(join(entry.parentPath, entry.name), 'utf8').matchAll(/\/media\/file\/([0-9a-f-]{36}(?:-\d+)?\.\w+)/g)) names.add(name);
-  }
-  const target = join(release, 'api', 'v1', 'media', 'file');
-  for (const name of names) {
-    const file = join(localData.UPLOAD_DIR, name);
-    if (existsSync(file)) cpSync(file, join(target, name));
-  }
-}
-
 function assemble() {
   const dist = join(root, 'dist');
   const app = join(release, 'site-app');
   rmSync(release, { recursive: true, force: true });
   cpSync(dist, release, { recursive: true });
-
-  copyUploads();
 
   const base = basePath();
   if (base) moveInto(release, base);
@@ -149,6 +138,9 @@ function assemble() {
   const keyFile = join(root, 'deploy', 'setup-key.txt');
   if (!existsSync(keyFile)) writeFileSync(keyFile, randomBytes(12).toString('hex') + '\n');
   writeFileSync(join(app, 'install-key.php'), `<?php return '${readFileSync(keyFile, 'utf8').trim()}';\n`);
+
+  // Posts, photos and reviews from the admin panel on this computer. The server reads them after the upload.
+  run(`"${php}" spark app content "${release}"`, root, { ...process.env, ...localData, SITE_URL: siteUrl().href });
 
   const site = siteUrl().href;
   console.log(`\nReady: ${release}\nBuilt for the address ${site}`);

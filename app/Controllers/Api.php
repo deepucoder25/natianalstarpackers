@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\ApiError;
+use App\Libraries\Content;
 use App\Libraries\Db;
 use App\Libraries\Input;
 use App\Libraries\RateLimit;
@@ -27,11 +28,18 @@ abstract class Api extends Controller
     /** Extra limits: action => [requests, seconds]. */
     protected array $limits = [];
 
+    /** Whether content that came with an upload is brought in first. */
+    protected bool $syncs = true;
+
     protected ?array $admin = null;
     protected ?int $status = null;
 
     public function _remap(string $action, string ...$params)
     {
+        if ($this->syncs) {
+            Content::sync();
+        }
+
         try {
             $this->limit($action);
             $this->signIn($this->actionRoles[$action] ?? $this->roles);

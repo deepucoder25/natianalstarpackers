@@ -3,6 +3,7 @@
 namespace App\Commands;
 
 use App\Libraries\ApiError;
+use App\Libraries\Content;
 use App\Libraries\Db;
 use App\Libraries\Files;
 use App\Libraries\Maintenance;
@@ -29,6 +30,7 @@ class Manage extends BaseCommand
   admin disable <username>
   service list | publish <slug|all> | unpublish <slug|all>
   redirect add <from> <to> [301|302]
+  content <release-folder>                 Put the admin panel content into a finished build
   backup
   restore <backup-folder>';
 
@@ -90,6 +92,7 @@ class Manage extends BaseCommand
                 $db->insert('redirects', ['from_path' => $b, 'to_path' => $c, 'status_code' => $d === '302' ? 302 : 301]),
                 CLI::write('Saved.'),
             ],
+            $command === 'content' && is_dir("{$a}/site-app") => CLI::write('Content from the admin panel: ' . Content::export($a) . ' items.'),
             $command === 'backup' => $this->backup(),
             $command === 'restore' && $a !== '' => $this->restore($a),
             default => throw new ApiError(400, self::HELP),

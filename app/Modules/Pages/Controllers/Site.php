@@ -5,6 +5,7 @@ namespace Modules\Pages\Controllers;
 use Modules\Blog\Controllers\Blog;
 use Modules\Gallery\Controllers\Gallery;
 use Modules\Reviews\Controllers\Reviews;
+use App\Libraries\Content;
 use App\Libraries\Db;
 use App\Libraries\Markdown;
 use App\Libraries\Template;
@@ -39,6 +40,8 @@ class Site extends Controller
         if (str_starts_with($path, 'api/')) {
             return $this->response->setStatusCode(404)->setJSON(['statusCode' => 404, 'message' => 'Not found']);
         }
+
+        Content::sync();
 
         try {
             if ($path === 'sitemap.xml') {
